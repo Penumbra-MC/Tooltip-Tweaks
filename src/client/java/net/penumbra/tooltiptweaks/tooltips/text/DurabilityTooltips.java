@@ -1,6 +1,5 @@
 package net.penumbra.tooltiptweaks.tooltips.text;
 
-import com.ibm.icu.text.DecimalFormat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -8,6 +7,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 
+import java.text.DecimalFormat;
 import java.util.List;
 
 public class DurabilityTooltips implements TextTooltipProvider {
@@ -16,30 +16,40 @@ public class DurabilityTooltips implements TextTooltipProvider {
     public void register(ItemStack stack, List<Component> lines) {
         if (!stack.isDamaged() || !TooltipTweaks.displayShows(stack, DataComponents.DAMAGE)) return;
 
-        float max = stack.getMaxDamage();
-        float damage = stack.getDamageValue();
+        double max = stack.getMaxDamage();
+        double damage = stack.getDamageValue();
 
-        float durability = max - damage;
-        float percent = (durability / max) * 100;
+        double durability = max - damage;
+        double percent = (durability / max) * 100;
 
-        MutableComponent message;
+        int intDurability = (int) durability;
+
         switch (config.durabilityStyle) {
-            case PERCENTAGE:
-                message = Component.translatable("tooltiptweaks.ui.durability", getDurabilityDecimalFormat().format(percent) + "%");
-                lines.add(message.setStyle(message.getStyle().withColor(getDurabilityTextColor(stack))));
-                break;
-            case FRACTION:
-                message = Component.translatable("tooltiptweaks.ui.durability", (int) durability + " / " + (int) max);
-                lines.add(message.setStyle(message.getStyle().withColor(getDurabilityTextColor(stack))));
-                break;
-            default:
-                break;
+            case PERCENTAGE -> {
+                double step = Math.pow(10, -config.percentageDigits);
+                double clamped = Math.clamp(percent, step, 100 - step);
+                String value = getDurabilityDecimalFormat().format(clamped) + "%";
+
+                addStyledComponent(lines, stack, durabilityComponent(value));
+            }
+            case FRACTION -> addStyledComponent(lines, stack, durabilityComponent(intDurability + " / " + (int) max));
+            case DISABLED -> {}
         }
 
-        if (config.displayUsesLeft && percent <= 25) {
-            message = Component.translatable("tooltiptweaks.ui.uses_left", new DecimalFormat("#").format(durability));
-            lines.add(message.setStyle(message.getStyle().withColor(getDurabilityTextColor(stack))));
+        if (config.displayUsesLeft && percent <= 25.0) {
+            addStyledComponent(lines, stack, Component.translatable("tooltiptweaks.ui.uses_left", intDurability));
         }
+    }
+
+    private void addStyledComponent(List<Component> lines, ItemStack stack, MutableComponent value) {
+        int color = getDurabilityTextColor(stack);
+        MutableComponent styled = value.setStyle(value.getStyle().withColor(color));
+
+        lines.add(styled);
+    }
+
+    private MutableComponent durabilityComponent(String args) {
+        return Component.translatable("tooltiptweaks.ui.durability", args);
     }
 
     private DecimalFormat getDurabilityDecimalFormat() {
@@ -49,10 +59,11 @@ public class DurabilityTooltips implements TextTooltipProvider {
             if (i == 0) {
                 string.append(".");
             }
+
             string.append("#");
         }
 
-        return new DecimalFormat(string.toString());
+        return new DecimalFormat(string.toString(), TooltipTweaks.DECIMAL_FORMAT_SYMBOLS);
     }
 
     private int getDurabilityTextColor(ItemStack stack) {

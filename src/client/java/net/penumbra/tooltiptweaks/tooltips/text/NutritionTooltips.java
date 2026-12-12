@@ -12,9 +12,7 @@ import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
 import java.text.DecimalFormat;
 import java.util.List;
 
-import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.CAKE_FOOD;
-import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.NUTRITION_COLOR;
-import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.addConsumedHeader;
+import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.*;
 
 public class NutritionTooltips implements TextTooltipProvider {
 
@@ -45,7 +43,7 @@ public class NutritionTooltips implements TextTooltipProvider {
     }
 
     private void addSaturation(List<Component> lines, float saturation) {
-        String formattedSaturation = new DecimalFormat("#.#").format(saturation);
+        String formattedSaturation = new DecimalFormat("#.#", TooltipTweaks.DECIMAL_FORMAT_SYMBOLS).format(saturation);
         lines.add(Component.literal(" ").append(Component.translatable("tooltiptweaks.ui.saturation", formattedSaturation).withStyle(NUTRITION_COLOR)));
     }
 }

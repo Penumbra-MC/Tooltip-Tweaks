@@ -17,11 +17,16 @@ import net.penumbra.tooltiptweaks.tooltips.text.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.text.DecimalFormatSymbols;
 import java.util.List;
+import java.util.Locale;
 
 public class TooltipTweaks implements ClientModInitializer {
+
     public static final String MOD_ID = "tooltiptweaks";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static final DecimalFormatSymbols DECIMAL_FORMAT_SYMBOLS = DecimalFormatSymbols.getInstance(Locale.ROOT);
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -30,8 +35,12 @@ public class TooltipTweaks implements ClientModInitializer {
     public static boolean creative() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null) return false;
-        return player.hasInfiniteMaterials();
+
+        if (player == null) {
+            return false;
+        } else {
+            return player.hasInfiniteMaterials();
+        }
     }
 
     public static boolean shows(ItemStack stack, DataComponentType<?> component) {
