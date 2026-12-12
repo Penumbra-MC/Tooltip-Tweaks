@@ -1,0 +1,11 @@
+name: Feature
+description: Suggest a new feature.
+labels: ["💫 enhancement"]
+type: feature
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
