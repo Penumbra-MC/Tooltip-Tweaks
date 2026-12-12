@@ -72,7 +72,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
         style = config.foodEffectDisplay;
 
         if (component == DataComponents.SUSPICIOUS_STEW_EFFECTS) style = config.stewEffectDisplay;
-        if (component == DataComponents.POTION_CONTENTS || component == DataComponents.OMINOUS_BOTTLE_AMPLIFIER) style = EffectDisplay.ALL_EFFECTS;
+        if (component == DataComponents.POTION_CONTENTS || component == DataComponents.OMINOUS_BOTTLE_AMPLIFIER || stack.is(Items.SPECTRAL_ARROW)) style = EffectDisplay.ALL_EFFECTS;
 
         statusEffects = getAppliedStatusEffects(stack, component).stream().filter((instance) -> style != EffectDisplay.POSITIVE_EFFECTS_ONLY || creative() || instance.getEffect().value().getCategory() != MobEffectCategory.HARMFUL).toList();
     }
