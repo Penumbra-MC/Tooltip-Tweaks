@@ -23,7 +23,7 @@ public class NutritionTooltips implements TextTooltipProvider {
         if (stack.is(Items.CAKE) && config.nourishmentDisplay != NourishmentDisplay.DISABLED) {
             addConsumedHeader(lines, true);
             addNutrition(lines, 14);
-            if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) addSaturation(lines, 2.4F);
+            if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) addSaturation(lines, 2.8F);
         }
 
         if (stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE)) {
