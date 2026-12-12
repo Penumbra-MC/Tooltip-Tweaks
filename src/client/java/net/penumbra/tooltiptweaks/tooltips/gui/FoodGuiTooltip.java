@@ -26,9 +26,11 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
-        this.stack = stack;
-        this.component = stack.get(DataComponents.FOOD);
-        return this;
+        FoodGuiTooltip tooltip = new FoodGuiTooltip();
+        tooltip.stack = stack;
+        tooltip.component = stack.get(DataComponents.FOOD);
+
+        return tooltip;
     }
 
     @Override

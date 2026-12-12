@@ -28,8 +28,10 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
-        mapId = stack.get(DataComponents.MAP_ID);
-        return this;
+        MapGuiTooltip tooltip = new MapGuiTooltip();
+        tooltip.mapId = stack.get(DataComponents.MAP_ID);
+
+        return tooltip;
     }
 
     @Override

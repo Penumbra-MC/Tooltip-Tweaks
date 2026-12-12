@@ -18,21 +18,20 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
-        return this;
+        PaintingGuiTooltip tooltip = new PaintingGuiTooltip();
+        tooltip.variant = stack.get(PAINTING_VARIANT).value();
+
+        return tooltip;
     }
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        if (!config.displayPaintings || !stack.is(Items.PAINTING) || minecraft.level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) return false;
-
-        Holder<PaintingVariant> holder = stack.get(PAINTING_VARIANT);
-
-        if (holder.isBound()) {
-            this.variant = holder.value();
-            return true;
+        if (!config.displayPaintings || !stack.is(Items.PAINTING) || minecraft.level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) {
+            return false;
+        } else {
+            Holder<PaintingVariant> holder = stack.get(PAINTING_VARIANT);
+            return holder.isBound();
         }
-
-        return false;
     }
 
     @Override

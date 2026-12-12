@@ -17,8 +17,10 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
-        component = stack.get(DataComponents.CONTAINER);
-        return this;
+        ContainerGuiTooltip tooltip = new ContainerGuiTooltip();
+        tooltip.component = stack.get(DataComponents.CONTAINER);
+
+        return tooltip;
     }
 
     @Override
