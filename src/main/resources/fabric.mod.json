@@ -38,8 +38,8 @@
     ],
     "depends": {
         "minecraft": "~26.1",
-        "fabricloader": ">=0.19.3",
-        "fabric-api": ">=0.154.2",
+        "fabricloader": ">=0.20.1",
+        "fabric-api": ">=0.155.4",
         "yet_another_config_lib_v3": ">=3.9.5"
     },
     "recommends": {
