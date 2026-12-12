@@ -15,7 +15,7 @@ import java.util.Optional;
 public abstract class ItemMixin {
 
     @Inject(method = "getTooltipImage", at = @At("HEAD"), cancellable = true)
-    public void getTooltipData(ItemStack stack, CallbackInfoReturnable<Optional<TooltipComponent>> info) {
+    public void TooltipTweaks$getTooltipData(ItemStack stack, CallbackInfoReturnable<Optional<TooltipComponent>> info) {
         ConvertibleTooltips.ALL.stream().filter(data -> data.canDisplay(stack)).findFirst()
             .ifPresent(data -> info.setReturnValue(Optional.of(data.withStack(stack))));
     }

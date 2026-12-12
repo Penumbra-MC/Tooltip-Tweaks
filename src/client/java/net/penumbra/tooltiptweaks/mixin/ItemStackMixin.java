@@ -40,8 +40,6 @@ import java.util.function.Consumer;
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
 
-    @Unique private static final TooltipTweaksConfig config = TooltipTweaksConfig.getInstance();
-
     @ModifyVariable(
             method = "addAttributeTooltips",
             at = @At("HEAD"),
@@ -80,7 +78,7 @@ public abstract class ItemStackMixin {
             )
     )
     private void TooltipTweaks$addTrimAndEnchantmentsSpacer(Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, CallbackInfo info) {
-        if (config.updateEnchantmentTooltips && TooltipTweaks$showsTrimOrEnchantments(display)) {
+        if (TooltipTweaksConfig.getInstance().updateEnchantmentTooltips && TooltipTweaks$showsTrimOrEnchantments(display)) {
             consumer.accept(CommonComponents.EMPTY);
         }
     }
@@ -96,7 +94,7 @@ public abstract class ItemStackMixin {
 
     @ModifyExpressionValue(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamaged()Z"))
     private boolean TooltipTweaks$hideAdvancedDurability(boolean original) {
-        return original && config.durabilityStyle == DurabilityStyle.DISABLED;
+        return original && TooltipTweaksConfig.getInstance().durabilityStyle == DurabilityStyle.DISABLED;
     }
 
     @WrapOperation(
@@ -138,7 +136,7 @@ public abstract class ItemStackMixin {
 
             for (ConsumeEffect effect : effects) {
                 if (effect instanceof ApplyStatusEffectsConsumeEffect) {
-                    return stack.has(DataComponents.FOOD) ? !config.foodEffectDisplay.equals(EffectDisplay.DISABLED) : config.updatePotionTooltips;
+                    return stack.has(DataComponents.FOOD) ? !TooltipTweaksConfig.getInstance().foodEffectDisplay.equals(EffectDisplay.DISABLED) : TooltipTweaksConfig.getInstance().updatePotionTooltips;
                 }
             }
         }

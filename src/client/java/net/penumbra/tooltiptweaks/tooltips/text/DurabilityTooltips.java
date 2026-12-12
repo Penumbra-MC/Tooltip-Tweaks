@@ -14,7 +14,7 @@ public class DurabilityTooltips implements TextTooltipProvider {
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
-        if (!stack.isDamaged() ||!TooltipTweaks.displayShows(stack, DataComponents.DAMAGE)) return;
+        if (!stack.isDamaged() || !TooltipTweaks.displayShows(stack, DataComponents.DAMAGE)) return;
 
         float max = stack.getMaxDamage();
         float damage = stack.getDamageValue();

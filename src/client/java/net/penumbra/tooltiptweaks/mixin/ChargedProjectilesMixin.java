@@ -10,14 +10,10 @@ import net.minecraft.world.item.component.ChargedProjectiles;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.CrossbowDisplay;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ChargedProjectiles.class)
 public abstract class ChargedProjectilesMixin {
-
-    @Unique
-    private static final TooltipTweaksConfig CONFIG = TooltipTweaksConfig.getInstance();
 
     @WrapOperation(
             method = "addProjectileTooltip",
@@ -29,7 +25,7 @@ public abstract class ChargedProjectilesMixin {
     private static MutableComponent TooltipTweaks$recolorProjectilePrefix(String string, Object[] objects, Operation<MutableComponent> original) {
         MutableComponent component = original.call(string, objects);
 
-        if (!CONFIG.crossbowDisplay.equals(CrossbowDisplay.DISABLED)) {
+        if (!TooltipTweaksConfig.getInstance().crossbowDisplay.equals(CrossbowDisplay.DISABLED)) {
             return component.withStyle(ChatFormatting.GRAY);
         }
 
@@ -46,7 +42,7 @@ public abstract class ChargedProjectilesMixin {
     private static Component TooltipTweaks$recolorProjectileName(ItemStack stack, Operation<Component> original) {
         Component component = original.call(stack);
 
-        return switch (CONFIG.crossbowDisplay) {
+        return switch (TooltipTweaksConfig.getInstance().crossbowDisplay) {
             case WHITE_ITEM_TEXT -> component.copy().withStyle(ChatFormatting.WHITE);
             case GRAY_ITEM_TEXT -> component.copy().withStyle(ChatFormatting.GRAY);
             case DISABLED -> component;

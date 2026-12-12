@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 public abstract class ItemContainerContentsMixin {
 
     @Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true)
-    private void appendToolTip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter, CallbackInfo info) {
+    private void TooltipTweaks$appendToolTip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter, CallbackInfo info) {
         if (TooltipTweaksConfig.getInstance().containerStyle != ContainerStyle.VANILLA) {
             info.cancel();
         }
