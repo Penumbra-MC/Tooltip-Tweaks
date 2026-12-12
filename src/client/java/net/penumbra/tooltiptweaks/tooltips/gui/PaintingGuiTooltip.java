@@ -31,7 +31,7 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
             return true;
         }
 
-        return true;
+        return false;
     }
 
     @Override
