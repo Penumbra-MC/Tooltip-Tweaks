@@ -2,28 +2,28 @@ package net.penumbra.tooltiptweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
 import org.jspecify.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -35,8 +35,6 @@ public abstract class ItemStackMixin {
     @Unique private static final TooltipTweaksConfig config = TooltipTweaksConfig.getInstance();
     @Unique private final ItemStack stack = (ItemStack) (Object) this;
     @Unique private List<Component> lines;
-
-    @Shadow public abstract boolean isEnchanted();
 
     @ModifyVariable(method = "getTooltipLines", at = @At("STORE"), ordinal = 0)
     private List<Component> TooltipTweaks$saveLinesLocally(List<Component> lines) {
@@ -68,17 +66,25 @@ public abstract class ItemStackMixin {
         TooltipTweaks.appendBeforeHoverText(stack, lines);
     }
 
-    @WrapOperation(
+    @Inject(
             method = "addDetailsToTooltip",
             at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;addToTooltip(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V",
-                    ordinal = 14
+                    value = "FIELD",
+                    target = "Lnet/minecraft/core/component/DataComponents;TRIM:Lnet/minecraft/core/component/DataComponentType;",
+                    opcode = Opcodes.GETSTATIC
             )
     )
-    private <T> void dfgfdg(ItemStack instance, DataComponentType<T> type, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag, Operation<Void> original) {
-        if (config.updateEnchantmentTooltips && (isEnchanted() || instance.is(Items.ENCHANTED_BOOK))) lines.add(CommonComponents.EMPTY);
-        original.call(instance, type, context, display, consumer, flag);
+    private void TooltipTweaks$addTrimAndEnchantmentsSpacer(Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, CallbackInfo info) {
+        if (config.updateEnchantmentTooltips && TooltipTweaks$showsTrimOrEnchantments(display)) {
+            consumer.accept(CommonComponents.EMPTY);
+        }
+    }
+
+    @Unique
+    private boolean TooltipTweaks$showsTrimOrEnchantments(TooltipDisplay display) {
+        if (display.shows(DataComponents.TRIM) && stack.has(DataComponents.TRIM)) return true;
+        if (display.shows(DataComponents.ENCHANTMENTS) && stack.isEnchanted()) return true;
+        return display.shows(DataComponents.STORED_ENCHANTMENTS) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
     }
 
     @WrapOperation(
