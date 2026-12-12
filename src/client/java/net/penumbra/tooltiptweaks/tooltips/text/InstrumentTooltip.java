@@ -2,23 +2,17 @@ package net.penumbra.tooltiptweaks.tooltips.text;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.penumbra.tooltiptweaks.config.options.InstrumentDisplay;
 
 import java.util.List;
 import java.util.Set;
-
-import static net.minecraft.world.level.block.SkullBlock.Types.DRAGON;
-import static net.minecraft.world.level.block.SkullBlock.Types.PLAYER;
 
 public class InstrumentTooltip implements TextTooltipProvider {
 
@@ -34,18 +28,16 @@ public class InstrumentTooltip implements TextTooltipProvider {
 
         if (stack.getItem() instanceof BlockItem blockItem) {
             NoteBlockInstrument instrument = blockItem.getBlock().defaultBlockState().instrument();
-            MutableComponent value = Component.translatable("tooltiptweaks.ui.instrument." + instrument.getSerializedName());
-
-            if (blockItem.getBlock() instanceof SkullBlock skull) {
-                value = switch (skull.getType()) {
-                    case DRAGON -> EntityType.ENDER_DRAGON.getDescription().copy();
-                    case PLAYER -> Component.translatable("tooltiptweaks.ui.instrument.custom_head");
-                    default -> {
-                        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(skull.getType().getSerializedName()));
-                        yield type != null ? type.getDescription().copy() : Component.literal("ERROR");
-                    }
-                };
-            }
+            Component value = switch (instrument) {
+                case ZOMBIE -> EntityType.ZOMBIE.getDescription();
+                case SKELETON -> EntityType.SKELETON.getDescription();
+                case CREEPER -> EntityType.CREEPER.getDescription();
+                case DRAGON -> EntityType.ENDER_DRAGON.getDescription();
+                case WITHER_SKELETON -> EntityType.WITHER_SKELETON.getDescription();
+                case PIGLIN -> EntityType.PIGLIN.getDescription();
+                case CUSTOM_HEAD -> Component.translatable("tooltiptweaks.ui.instrument." + (stack.has(DataComponents.NOTE_BLOCK_SOUND) ? "custom_head" : "none"));
+                default -> Component.translatable("tooltiptweaks.ui.instrument." + instrument.getSerializedName());
+            };
 
             lines.add(Component.translatable("tooltiptweaks.ui.instrument", value).withStyle(ChatFormatting.GRAY));
         }
