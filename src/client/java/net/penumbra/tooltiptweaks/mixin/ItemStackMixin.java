@@ -5,24 +5,37 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.enchantment.ConditionalEffect;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.DurabilityStyle;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
 import net.penumbra.tooltiptweaks.tooltips.TooltipLinesConsumer;
 import net.penumbra.tooltiptweaks.tooltips.text.StatusEffectTooltips;
+import org.apache.commons.lang3.function.TriConsumer;
+import org.apache.commons.lang3.mutable.MutableFloat;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -55,6 +68,42 @@ public abstract class ItemStackMixin {
         }
 
         return original;
+    }
+
+    @WrapOperation(
+            method = "addAttributeTooltips",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V"
+            )
+    )
+    private void TooltipTweaks$wrapModifierConsumer(ItemStack instance, EquipmentSlotGroup slot, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer, Operation<Void> original, @Local(argsOnly = true) @Nullable Player player) {
+        TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> withEnchantmentDamage = (attribute, modifier, display) -> consumer.accept(attribute, TooltipTweaks$addEnchantmentDamage(modifier, player), display);
+        original.call(instance, slot, withEnchantmentDamage);
+    }
+
+    @Unique
+    private AttributeModifier TooltipTweaks$addEnchantmentDamage(AttributeModifier modifier, @Nullable Player player) {
+        if (!TooltipTweaksConfig.getInstance().updateInnateAttributes || !modifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
+            return modifier;
+        } else {
+            float baseDamage = player != null ? (float) player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) : 0.0F;
+            float unenchantedDamage = baseDamage + (float) modifier.amount();
+
+            MutableFloat damage = new MutableFloat(unenchantedDamage);
+            RandomSource random = RandomSource.create();
+            ItemStack stack = (ItemStack) (Object) this;
+
+            EnchantmentHelper.runIterationOnItem(stack, (enchantment, level) -> {
+                for (ConditionalEffect<EnchantmentValueEffect> effect : enchantment.value().getEffects(EnchantmentEffectComponents.DAMAGE)) {
+                    if (effect.requirements().isEmpty()) {
+                        damage.setValue(effect.effect().process(level, random, damage.floatValue()));
+                    }
+                }
+            });
+
+            return new AttributeModifier(modifier.id(), modifier.amount() + damage.floatValue() - unenchantedDamage, modifier.operation());
+        }
     }
 
     @Inject(

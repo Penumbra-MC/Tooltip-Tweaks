@@ -7,13 +7,12 @@ import dev.isxander.yacl3.api.controller.ControllerBuilder;
 import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import dev.isxander.yacl3.config.v2.api.ConfigField;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.penumbra.tooltiptweaks.config.options.*;
 
-import java.util.function.Consumer;
+import java.util.Arrays;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 import static net.penumbra.tooltiptweaks.TooltipTweaks.id;
 
@@ -32,130 +31,39 @@ public class TooltipModMenu implements ModMenuApi {
         return builder
                 .title(Component.translatable("tooltiptweaks.menu"))
 
-                .category(toolsCategory(defaults, config))
-                .category(consumablesCategory(defaults, config));
+                .category(toolsCategory())
+                .category(consumablesCategory());
     }
 
-    private static ConfigCategory toolsCategory(TooltipTweaksConfig defaults, TooltipTweaksConfig config) {
+    private static ConfigCategory toolsCategory() {
+        Option<?> clockDisplayTime = enumOption("clock_time_display", "clockTimeDisplay");
+        Option<?> displayDayNumber = booleanOption("day_number", "displayDayNumber");
+        Option<?> displayYearNumber = booleanOption("year_number", "displayYearNumber");
+        Option<?> displayMoonPhase = booleanOption("moon_phase", "displayMoonPhase");
 
-        Option<?> clockDisplayTime = create(
-                "clock_time_display",
-                defaults.clockTimeDisplay,
-                () -> config.clockTimeDisplay,
-                value -> config.clockTimeDisplay = value,
-                option -> EnumControllerBuilder.create(option).enumClass(ClockTimeDisplay.class)
-        );
+        Option<?> containerDisplayStyle = enumOption("container_display_style", "containerStyle");
+        Option<?> containerMaximumListLength = integerOption("container_entries", "containerEntries", 1, 27);
+        Option<?> displayMaps = booleanOption("display_maps", "displayMaps");
 
-        Option<?> displayDayNumber = create("day_number", defaults.displayDayNumber, () -> config.displayDayNumber, value -> config.displayDayNumber = value, TickBoxControllerBuilder::create);
-        Option<?> displayYearNumber = create("year_number", defaults.displayYearNumber, () -> config.displayYearNumber, value -> config.displayYearNumber = value, TickBoxControllerBuilder::create);
-        Option<?> displayMoonPhase = create("moon_phase", defaults.displayMoonPhase, () -> config.displayMoonPhase, value -> config.displayMoonPhase = value, TickBoxControllerBuilder::create);
+        Option<?> durabilityDisplayStyle = enumOption("durability_display_style", "durabilityStyle");
+        Option<?> durabilityTextColor = enumOption("durability_text_color", "durabilityTextColor");
+        Option<?> durabilityDigitCount = integerOption("percentage_digits", "percentageDigits", 0, 4);
+        Option<?> durabilityDisplayUsesLeft = booleanOption("display_uses_left", "displayUsesLeft");
 
-        Option<?> containerDisplayStyle = create(
-                "container_display_style",
-                defaults.containerStyle,
-                () -> config.containerStyle,
-                value -> config.containerStyle = value,
-                option -> EnumControllerBuilder.create(option).enumClass(ContainerStyle.class)
-        );
+        Option<?> displayCompassCoordinates = booleanOption("display_compass_coordinates", "displayCompassCoordinates");
+        Option<?> displayCompassDistance = booleanOption("display_compass_distance", "displayCompassDistance");
+        Option<?> displayCompassDimension = booleanOption("display_compass_dimension", "displayCompassDimension");
+        Option<?> displayCompassInfoOnShift = booleanOption("display_compass_info_on_shift", "displayCompassInfoOnShift");
 
-        Option<?> containerMaximumListLength = create(
-                "container_entries",
-                defaults.containerEntries,
-                () -> config.containerEntries,
-                value -> config.containerEntries = value,
-                option -> IntegerSliderControllerBuilder.create(option).range(1, 27).step(1)
-        );
+        Option<?> displayAxolotlVariants = booleanOption("display_axolotl_variants", "displayAxolotlVariants");
+        Option<?> displayInstrumentType = enumOption("display_instrument", "instrumentDisplay");
+        Option<?> displayPaintings = booleanOption("display_paintings", "displayPaintings");
 
-        Option<?> displayMaps = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_maps"))
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_maps.desc")).webpImage(id("textures/gui/previews/display_maps.webp")).build())
-                .binding(defaults.displayMaps, () -> config.displayMaps, value -> config.displayMaps = value)
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<?> durabilityDisplayStyle = create(
-                "durability_display_style",
-                defaults.durabilityStyle,
-                () -> config.durabilityStyle,
-                value -> config.durabilityStyle = value,
-                option -> EnumControllerBuilder.create(option).enumClass(DurabilityStyle.class)
-        );
-
-        Option<?> durabilityTextColor = create(
-                "durability_text_color",
-                defaults.durabilityTextColor,
-                () -> config.durabilityTextColor,
-                value -> config.durabilityTextColor = value,
-                option -> EnumControllerBuilder.create(option).enumClass(DurabilityTextColor.class)
-        );
-
-        Option<?> durabilityDigitCount = Option.<Integer>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.percentage_digits"))
-                .binding(defaults.percentageDigits, () -> config.percentageDigits, value -> config.percentageDigits = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.percentage_digits.desc")).webpImage(id("textures/gui/previews/percentage_digits.webp")).build())
-                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, 4).step(1))
-                .build();
-
-        Option<?> durabilityDisplayUsesLeft = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_uses_left"))
-                .binding(defaults.displayUsesLeft, () -> config.displayUsesLeft, value -> config.displayUsesLeft = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_uses_left.desc")).webpImage(id("textures/gui/previews/display_uses_left.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<?> displayCompassCoordinates = create("display_compass_coordinates", defaults.displayCompassCoordinates, () -> config.displayCompassCoordinates, value -> config.displayCompassCoordinates = value, TickBoxControllerBuilder::create);
-        Option<?> displayCompassDistance = create("display_compass_distance", defaults.displayCompassDistance, () -> config.displayCompassDistance, value -> config.displayCompassDistance = value, TickBoxControllerBuilder::create);
-        Option<?> displayCompassDimension = create("display_compass_dimension", defaults.displayCompassDimension, () -> config.displayCompassDimension, value -> config.displayCompassDimension = value, TickBoxControllerBuilder::create);
-        Option<?> displayCompassInfoOnShift = create("display_compass_info_on_shift", defaults.displayCompassInfoOnShift, () -> config.displayCompassInfoOnShift, value -> config.displayCompassInfoOnShift = value, TickBoxControllerBuilder::create);
-
-        Option<?> displayAxolotlVariants = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_axolotl_variants"))
-                .binding(defaults.displayAxolotlVariants, () -> config.displayAxolotlVariants, value -> config.displayAxolotlVariants = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_axolotl_variants.desc")).webpImage(id("textures/gui/previews/display_axolotl_variants.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<?> displayInstrumentType = Option.<InstrumentDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_instrument"))
-                .binding(defaults.instrumentDisplay, () -> config.instrumentDisplay, value -> config.instrumentDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_instrument.desc")).webpImage(id("textures/gui/previews/display_instrument.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(InstrumentDisplay.class))
-                .build();
-
-        Option<?> displayPaintings = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_paintings"))
-                .binding(defaults.displayPaintings, () -> config.displayPaintings, value -> config.displayPaintings = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_paintings.desc")).webpImage(id("textures/gui/previews/display_paintings.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<?> displayRepairCost = Option.<RepairCostDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.display_repair_cost"))
-                .binding(defaults.repairCostDisplay, () -> config.repairCostDisplay, value -> config.repairCostDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.display_repair_cost.desc")).webpImage(id("textures/gui/previews/display_repair_cost.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(RepairCostDisplay.class))
-                .build();
-
-        Option<?> updateCrossbowTooltips = Option.<CrossbowDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.update_crossbow_tooltips"))
-                .binding(defaults.crossbowDisplay, () -> config.crossbowDisplay, value -> config.crossbowDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.update_crossbow_tooltips.desc")).webpImage(id("textures/gui/previews/update_crossbow_tooltips.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(CrossbowDisplay.class))
-                .build();
-
-        Option<?> updateEnchantmentTooltips = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.update_enchantment_tooltips"))
-                .binding(defaults.updateEnchantmentTooltips, () -> config.updateEnchantmentTooltips, value -> config.updateEnchantmentTooltips = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.update_enchantment_tooltips.desc")).webpImage(id("textures/gui/previews/update_enchantment_tooltips.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<?> updateTippedArrowTooltips = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.update_tipped_arrow_tooltips"))
-                .binding(defaults.updateTippedArrowTooltips, () -> config.updateTippedArrowTooltips, value -> config.updateTippedArrowTooltips = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.update_tipped_arrow_tooltips.desc")).webpImage(id("textures/gui/previews/update_tipped_arrow_tooltips.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
+        Option<?> displayRepairCost = enumOption("display_repair_cost", "repairCostDisplay");
+        Option<?> updateCrossbowTooltips = enumOption("update_crossbow_tooltips", "crossbowDisplay");
+        Option<?> updateEnchantmentTooltips = booleanOption("update_enchantment_tooltips", "updateEnchantmentTooltips");
+        Option<?> updateInnateAttributes = booleanOption("update_innate_attributes", "updateInnateAttributes");
+        Option<?> updateTippedArrowTooltips = booleanOption("update_tipped_arrow_tooltips", "updateTippedArrowTooltips");
 
         return ConfigCategory.createBuilder()
                 .name(Component.translatable("tooltiptweaks.category.general"))
@@ -170,6 +78,7 @@ public class TooltipModMenu implements ModMenuApi {
                         .option(displayRepairCost)
                         .option(updateCrossbowTooltips)
                         .option(updateEnchantmentTooltips)
+                        .option(updateInnateAttributes)
                         .option(updateTippedArrowTooltips)
 
                         .build())
@@ -202,63 +111,16 @@ public class TooltipModMenu implements ModMenuApi {
                 .build();
     }
 
-    private static ConfigCategory consumablesCategory(TooltipTweaksConfig defaults, TooltipTweaksConfig config) {
+    private static ConfigCategory consumablesCategory() {
+        Option<?> nourishmentStyle = enumOption("nourishment_style", "nourishmentStyle");
+        Option<?> nourishmentIconLocation = enumOption("nourishment_icon_location", "nourishmentIconLocation");
+        Option<?> nourishmentDisplay = enumOption("nourishment_display", "nourishmentDisplay");
+        Option<?> foodEffectDisplay = enumOption("food_effect_display", "foodEffectDisplay");
+        Option<?> stewEffectDisplay = enumOption("stew_effect_display", "stewEffectDisplay");
+        Option<?> modifierDisplay = enumOption("modifier_display", "modifierDisplay");
+        Option<?> otherEffectDisplay = enumOption("other_effect_display", "otherEffectDisplay");
 
-        Option<?> nourishmentStyle = Option.<NourishmentStyle>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.nourishment_style"))
-                .binding(defaults.nourishmentStyle, () -> config.nourishmentStyle, value -> config.nourishmentStyle = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.nourishment_style.desc")).webpImage(id("textures/gui/previews/nourishment_style.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(NourishmentStyle.class))
-                .build();
-
-        Option<?> nourishmentIconLocation = Option.<IconLocation>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.nourishment_icon_location"))
-                .binding(defaults.nourishmentIconLocation, () -> config.nourishmentIconLocation, value -> config.nourishmentIconLocation = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.nourishment_icon_location.desc")).webpImage(id("textures/gui/previews/nourishment_icon_location.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(IconLocation.class))
-                .build();
-
-        Option<?> nourishmentDisplay = Option.<NourishmentDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.nourishment_display"))
-                .binding(defaults.nourishmentDisplay, () -> config.nourishmentDisplay, value -> config.nourishmentDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.nourishment_display.desc")).webpImage(id("textures/gui/previews/nourishment_display.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(NourishmentDisplay.class))
-                .build();
-
-        Option<?> foodEffectDisplay = Option.<EffectDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.food_effect_display"))
-                .binding(defaults.foodEffectDisplay, () -> config.foodEffectDisplay, value -> config.foodEffectDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.food_effect_display.desc")).webpImage(id("textures/gui/previews/food_effect_display.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(EffectDisplay.class))
-                .build();
-
-        Option<?> stewEffectDisplay = Option.<EffectDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.stew_effect_display"))
-                .binding(defaults.stewEffectDisplay, () -> config.stewEffectDisplay, value -> config.stewEffectDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.stew_effect_display.desc")).webpImage(id("textures/gui/previews/stew_effect_display.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(EffectDisplay.class))
-                .build();
-
-        Option<?> modifierDisplay = Option.<OtherEffectDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.modifier_display"))
-                .binding(defaults.modifierDisplay, () -> config.modifierDisplay, value -> config.modifierDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.modifier_display.desc")).webpImage(id("textures/gui/previews/modifier_display.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(OtherEffectDisplay.class))
-                .build();
-
-        Option<?> otherEffectDisplay = Option.<OtherEffectDisplay>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.other_effect_display"))
-                .binding(defaults.otherEffectDisplay, () -> config.otherEffectDisplay, value -> config.otherEffectDisplay = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.other_effect_display.desc")).webpImage(id("textures/gui/previews/other_effect_display.webp")).build())
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(OtherEffectDisplay.class))
-                .build();
-
-        Option<?> updatePotionTooltips = Option.<Boolean>createBuilder()
-                .name(Component.translatable("tooltiptweaks.option.update_potion_tooltips"))
-                .binding(defaults.updatePotionTooltips, () -> config.updatePotionTooltips, value -> config.updatePotionTooltips = value)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option.update_potion_tooltips.desc")).webpImage(id("textures/gui/previews/update_potion_tooltips.webp")).build())
-                .controller(TickBoxControllerBuilder::create)
-                .build();
+        Option<?> updatePotionTooltips = booleanOption("update_potion_tooltips", "updatePotionTooltips");
 
         return ConfigCategory.createBuilder()
                 .name(Component.translatable("tooltiptweaks.category.consumables"))
@@ -283,11 +145,35 @@ public class TooltipModMenu implements ModMenuApi {
                 .build();
     }
 
-    private static <T> Option<T> create(String name, T defaultValue, Supplier<T> getter, Consumer<T> setter, Function<Option<T>, ControllerBuilder<T>> controller) {
+    private static Option<Boolean> booleanOption(String name, String fieldName) {
+        return create(name, field(fieldName), TickBoxControllerBuilder::create);
+    }
+
+    private static <E extends Enum<E>> Option<E> enumOption(String name, String fieldName) {
+        ConfigField<E> field = field(fieldName);
+        return create(name, field, option -> EnumControllerBuilder.create(option).enumClass(field.access().typeClass()));
+    }
+
+    private static Option<Integer> integerOption(String name, String fieldName, int min, int max) {
+        return create(name, field(fieldName), option -> IntegerSliderControllerBuilder.create(option).range(min, max).step(1));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> ConfigField<T> field(String fieldName) {
+        return (ConfigField<T>) Arrays.stream(TooltipTweaksConfig.HANDLER.fields())
+                .filter(field -> field.access().name().equals(fieldName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No config field " + fieldName));
+    }
+
+    private static <T> Option<T> create(String name, ConfigField<T> field, Function<Option<T>, ControllerBuilder<T>> controller) {
         return Option.<T>createBuilder()
                 .name(Component.translatable("tooltiptweaks.option." + name))
-                .binding(defaultValue, getter, setter)
-                .description(OptionDescription.createBuilder().text(Component.translatable("tooltiptweaks.option." + name + ".desc")).webpImage(id("textures/gui/previews/" + name + ".webp")).build())
+                .binding(field.defaultAccess().get(), () -> field.access().get(), value -> field.access().set(value))
+                .description(OptionDescription.createBuilder()
+                        .text(Component.translatable("tooltiptweaks.option." + name + ".desc"))
+                        .webpImage(id("textures/gui/previews/" + name + ".webp"))
+                        .build())
                 .controller(controller)
                 .build();
     }

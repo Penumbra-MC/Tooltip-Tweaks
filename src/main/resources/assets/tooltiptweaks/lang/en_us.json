@@ -104,6 +104,8 @@
     "tooltiptweaks.option.update_crossbow_tooltips.desc": "Update the Crossbow tooltip colors to better match the other tooltips.",
     "tooltiptweaks.option.update_enchantment_tooltips": "Update Enchantment Tooltips",
     "tooltiptweaks.option.update_enchantment_tooltips.desc": "Update the Enchantment tooltips to put Enchantments in their own category.",
+    "tooltiptweaks.option.update_innate_attributes": "Update Innate Item Attributes",
+    "tooltiptweaks.option.update_innate_attributes.desc": "Update item attribute values when modified by an enchantment, such as Sharpness.",
     "tooltiptweaks.option.update_potion_tooltips": "Update Potion Tooltips",
     "tooltiptweaks.option.update_potion_tooltips.desc": "Update Potion tooltips to match the style of food tooltips.",
     "tooltiptweaks.option.update_tipped_arrow_tooltips": "Update Tipped Arrow Tooltips",

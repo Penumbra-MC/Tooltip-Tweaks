@@ -31,6 +31,7 @@ public class TooltipTweaksConfig {
     @SerialEntry public boolean displayPaintings = true;
     @SerialEntry public boolean displayUsesLeft = false;
     @SerialEntry public boolean updateEnchantmentTooltips = true;
+    @SerialEntry public boolean updateInnateAttributes = true;
     @SerialEntry public boolean updatePotionTooltips = true;
     @SerialEntry public boolean updateTippedArrowTooltips = true;
 
