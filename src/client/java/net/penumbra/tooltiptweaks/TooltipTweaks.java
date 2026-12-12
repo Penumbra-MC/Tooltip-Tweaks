@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.tooltips.ConvertibleTooltipData;
-import net.penumbra.tooltiptweaks.tooltips.ConvertibleTooltips;
 import net.penumbra.tooltiptweaks.tooltips.text.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +64,7 @@ public class TooltipTweaks implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        Reflection.initialize(TooltipTweaksConfig.class, ConvertibleTooltips.class);
+        Reflection.initialize(TooltipTweaksConfig.class);
         ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ConvertibleTooltipData convertible ? convertible.getComponent() : null);
     }
 }
