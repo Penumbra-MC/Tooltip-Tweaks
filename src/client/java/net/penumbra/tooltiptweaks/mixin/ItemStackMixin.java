@@ -48,6 +48,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
@@ -115,7 +116,8 @@ public abstract class ItemStackMixin {
             )
     )
     private void TooltipTweaks$appendBeforeHoverText(Item.TooltipContext context, Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> info, @Local List<Component> lines) {
-        TooltipTweaks.appendBeforeHoverText((ItemStack) (Object) this, lines);
+        ItemStack stack = (ItemStack) (Object) this;
+        TooltipTweaks.appendBeforeHoverText(stack, lines);
     }
 
     @Inject(
@@ -143,7 +145,7 @@ public abstract class ItemStackMixin {
 
     @ModifyExpressionValue(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamaged()Z"))
     private boolean TooltipTweaks$hideAdvancedDurability(boolean original) {
-        return original && TooltipTweaksConfig.getInstance().durabilityStyle == DurabilityStyle.DISABLED;
+        return original && TooltipTweaksConfig.getInstance().durabilityStyle.equals(DurabilityStyle.DISABLED);
     }
 
     @WrapOperation(
@@ -158,11 +160,22 @@ public abstract class ItemStackMixin {
             original.call(instance, stack, context, display, consumer, flag);
         }
 
+        TooltipTweaks$append(stack, consumer, TooltipTweaks::appendAfterHoverText);
+    }
+
+    @Inject(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/TooltipFlag;isAdvanced()Z"))
+    private void TooltipTweaks$appendBeforeAdvancedDetails(Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, CallbackInfo info) {
+        ItemStack stack = (ItemStack) (Object) this;
+        TooltipTweaks$append(stack, consumer, TooltipTweaks::appendBeforeAdvancedDetails);
+    }
+
+    @Unique
+    private static void TooltipTweaks$append(ItemStack stack, Consumer<Component> consumer, BiConsumer<ItemStack, List<Component>> appender) {
         if (consumer instanceof TooltipLinesConsumer tooltip) {
-            TooltipTweaks.appendAfterHoverText(stack, tooltip.lines());
+            appender.accept(stack, tooltip.lines());
         } else {
             List<Component> lines = new ArrayList<>();
-            TooltipTweaks.appendAfterHoverText(stack, lines);
+            appender.accept(stack, lines);
             lines.forEach(consumer);
         }
     }
@@ -200,8 +213,7 @@ public abstract class ItemStackMixin {
                     target = "Lnet/minecraft/world/item/ItemStack;addDetailsToTooltip(Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/TooltipFlag;Ljava/util/function/Consumer;)V"
             )
     )
-    private void TooltipTweaks$appendAfterDetails(ItemStack instance, Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, Operation<Void> original, @Local List<Component> lines) {
+    private void TooltipTweaks$wrapLinesConsumer(ItemStack instance, Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, Operation<Void> original, @Local List<Component> lines) {
         original.call(instance, context, display, player, flag, new TooltipLinesConsumer(lines, consumer));
-        TooltipTweaks.appendAfterDetails(instance, lines);
     }
 }

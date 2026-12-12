@@ -58,7 +58,7 @@ public class TooltipTweaks implements ClientModInitializer {
         new ContainerTooltips().register(stack, lines);
     }
 
-    public static void appendAfterDetails(ItemStack stack, List<Component> lines) {
+    public static void appendBeforeAdvancedDetails(ItemStack stack, List<Component> lines) {
         new InstrumentTooltip().register(stack, lines);
     }
 
