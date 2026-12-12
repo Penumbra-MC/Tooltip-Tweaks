@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
@@ -16,7 +15,7 @@ import java.util.Map;
 
 public class ContainerTooltips implements TextTooltipProvider {
 
-    private final LinkedHashMap<Item, Integer> ITEM_COUNT_MAP = new LinkedHashMap<>();
+    private final LinkedHashMap<Component, Integer> ITEM_COUNT_MAP = new LinkedHashMap<>();
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
@@ -31,7 +30,7 @@ public class ContainerTooltips implements TextTooltipProvider {
 
         // Go through the inventory and add items to a HashMap
         for (ItemStack itemStack : containerItems(stack)) {
-            Item item = itemStack.getItem();
+            Component item = itemStack.getItemName();
             int count = itemStack.getCount();
 
             if (!ITEM_COUNT_MAP.containsKey(item)) ITEM_COUNT_MAP.put(item, count); else ITEM_COUNT_MAP.put(item, ITEM_COUNT_MAP.get(item) + count);
@@ -42,8 +41,8 @@ public class ContainerTooltips implements TextTooltipProvider {
         int moreItems = 0;
 
         // Go through the HashMap and render lines based on the item and count data
-        for (Map.Entry<Item, Integer> set : ITEM_COUNT_MAP.entrySet()) {
-            MutableComponent name = set.getKey().getDefaultInstance().getItemName().plainCopy();
+        for (Map.Entry<Component, Integer> set : ITEM_COUNT_MAP.entrySet()) {
+            MutableComponent name = set.getKey().plainCopy();
 
             Integer count = set.getValue();
 
