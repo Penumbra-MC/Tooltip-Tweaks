@@ -3,7 +3,6 @@ package net.penumbra.tooltiptweaks.tooltips.text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 
@@ -30,26 +29,20 @@ public class DurabilityTooltips implements TextTooltipProvider {
                 double clamped = Math.clamp(percent, step, 100 - step);
                 String value = getDurabilityDecimalFormat().format(clamped) + "%";
 
-                addStyledComponent(lines, stack, durabilityComponent(value));
+                addStyledComponent(lines, stack, "tooltiptweaks.ui.durability", value);
             }
-            case FRACTION -> addStyledComponent(lines, stack, durabilityComponent(intDurability + " / " + (int) max));
+            case FRACTION -> addStyledComponent(lines, stack, "tooltiptweaks.ui.durability", intDurability + " / " + (int) max);
             case DISABLED -> {}
         }
 
         if (config.displayUsesLeft && percent <= 25.0) {
-            addStyledComponent(lines, stack, Component.translatable("tooltiptweaks.ui.uses_left", intDurability));
+            addStyledComponent(lines, stack, "tooltiptweaks.ui.uses_left", String.valueOf(intDurability));
         }
     }
 
-    private void addStyledComponent(List<Component> lines, ItemStack stack, MutableComponent value) {
-        int color = getDurabilityTextColor(stack);
-        MutableComponent styled = value.setStyle(value.getStyle().withColor(color));
-
-        lines.add(styled);
-    }
-
-    private MutableComponent durabilityComponent(String args) {
-        return Component.translatable("tooltiptweaks.ui.durability", args);
+    private void addStyledComponent(List<Component> lines, ItemStack stack, String key, String value) {
+        Component styled = Component.literal(value).withColor(getDurabilityTextColor(stack));
+        lines.add(Component.translatable(key, styled).withStyle(ChatFormatting.GRAY));
     }
 
     private DecimalFormat getDurabilityDecimalFormat() {

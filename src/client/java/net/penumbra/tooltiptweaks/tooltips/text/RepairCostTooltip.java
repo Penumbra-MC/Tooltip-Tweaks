@@ -1,15 +1,13 @@
 package net.penumbra.tooltiptweaks.tooltips.text;
 
-import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
-import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
-import net.penumbra.tooltiptweaks.config.options.RepairCostDisplay;
 
 import java.util.List;
 
@@ -20,24 +18,33 @@ public class RepairCostTooltip implements TextTooltipProvider {
     @Override
     public void register(ItemStack stack, List<Component> lines) {
         if (canDisplay(stack)) {
-            Integer repairCost = stack.get(DataComponents.REPAIR_COST);
-            if (repairCost < 1) return;
-            MutableComponent message = Component.translatable("tooltiptweaks.ui.repair_cost", repairCost);
+            int repairCost = stack.getOrDefault(DataComponents.REPAIR_COST, 0);
 
-            if (!creative() && repairCost + 1 >= 40) message = Component.translatable("tooltiptweaks.ui.cannot_repair");
+            if (repairCost >= 1) {
+                int color = getRepairCostTextColor(repairCost);
 
-            lines.add(message.setStyle(message.getStyle().withColor(getRepairCostTextColor(repairCost))));
+                Component value = Component.literal(String.valueOf(repairCost)).withColor(color);
+                Component message = Component.translatable("tooltiptweaks.ui.repair_cost", value).withStyle(ChatFormatting.GRAY);
+
+                if (!creative() && repairCost + 1 >= 40) {
+                    message = Component.translatable("tooltiptweaks.ui.cannot_repair").withColor(color);
+                }
+
+                lines.add(message);
+            }
         }
     }
 
     private boolean canDisplay(ItemStack stack) {
-        if (!TooltipTweaks.shows(stack, DataComponents.REPAIR_COST) || config.repairCostDisplay == RepairCostDisplay.DISABLED) return false;
-
-        if (config.repairCostDisplay == RepairCostDisplay.ON_RELEVANT_MENUS) {
-            return minecraft.screen instanceof AnvilScreen || minecraft.screen instanceof GrindstoneScreen || minecraft.screen instanceof SmithingScreen;
+        if (TooltipTweaks.shows(stack, DataComponents.REPAIR_COST)) {
+            return switch (config.repairCostDisplay) {
+                case ENABLED -> true;
+                case ON_RELEVANT_MENUS -> minecraft.screen instanceof ItemCombinerScreen || minecraft.screen instanceof GrindstoneScreen;
+                case DISABLED -> false;
+            };
         }
 
-        return true;
+        return false;
     }
 
     private int getRepairCostTextColor(int repairCost) {

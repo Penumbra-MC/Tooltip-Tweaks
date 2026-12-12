@@ -111,7 +111,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
 
     private void addAppliedStatusEffects(ItemStack stack, List<Component> lines) {
         boolean isPotion = stack.getItem() instanceof PotionItem;
-        boolean isWaterBottle = isPotion && stack.get(DataComponents.POTION_CONTENTS).potion().isPresent() && stack.get(DataComponents.POTION_CONTENTS).potion().get() == Potions.WATER;
+        boolean isWaterBottle = isPotion && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
 
         if ((!isPotion && statusEffects.isEmpty()) || isWaterBottle) return;
 
