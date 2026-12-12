@@ -48,6 +48,13 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		client {
+			// Randomized usernames cause inventory issues when testing
+			programArgs "--username", "Dev"
+		}
+	}
 }
 
 dependencies {
