@@ -60,6 +60,7 @@ public class TooltipModMenu implements ModMenuApi {
         Option<?> displayPaintings = booleanOption("display_paintings", "displayPaintings");
 
         Option<?> displayRepairCost = enumOption("display_repair_cost", "repairCostDisplay");
+        Option<?> displayDamageResistance = booleanOption("display_damage_resistance", "displayDamageResistance");
         Option<?> updateCrossbowTooltips = enumOption("update_crossbow_tooltips", "crossbowDisplay");
         Option<?> updateEnchantmentTooltips = booleanOption("update_enchantment_tooltips", "updateEnchantmentTooltips");
         Option<?> updateInnateAttributes = booleanOption("update_innate_attributes", "updateInnateAttributes");
@@ -76,6 +77,7 @@ public class TooltipModMenu implements ModMenuApi {
                         .option(durabilityDigitCount)
                         .option(durabilityDisplayUsesLeft)
                         .option(displayRepairCost)
+                        .option(displayDamageResistance)
                         .option(updateCrossbowTooltips)
                         .option(updateEnchantmentTooltips)
                         .option(updateInnateAttributes)

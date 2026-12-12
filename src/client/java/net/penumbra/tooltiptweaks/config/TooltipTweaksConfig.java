@@ -25,6 +25,7 @@ public class TooltipTweaksConfig {
 
     @SerialEntry public boolean displayAxolotlVariants = true;
     @SerialEntry public boolean displayDayNumber = false;
+    @SerialEntry public boolean displayDamageResistance = true;
     @SerialEntry public boolean displayYearNumber = false;
     @SerialEntry public boolean displayMaps = true;
     @SerialEntry public boolean displayMoonPhase = false;

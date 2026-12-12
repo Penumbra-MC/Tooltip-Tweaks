@@ -54,6 +54,7 @@ public class TooltipTweaks implements ClientModInitializer {
 
     public static void appendBeforeHoverText(ItemStack stack, List<Component> lines) {
         new DurabilityTooltips().register(stack, lines);
+        new ResistanceTooltips().register(stack, lines);
         new RepairCostTooltip().register(stack, lines);
     }
 

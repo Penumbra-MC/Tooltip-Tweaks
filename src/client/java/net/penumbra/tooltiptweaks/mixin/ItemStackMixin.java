@@ -191,6 +191,17 @@ public abstract class ItemStackMixin {
         return !StatusEffectTooltips.replacesVanillaEffects(instance, component);
     }
 
+    @WrapWithCondition(
+            method = "addDetailsToTooltip",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;addUnitComponentToTooltip(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/network/chat/Component;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;)V"
+            )
+    )
+    private boolean TooltipTweaks$hideMovedUnbreakable(ItemStack instance, DataComponentType<?> component, Component line, TooltipDisplay display, Consumer<Component> consumer) {
+        return component != DataComponents.UNBREAKABLE;
+    }
+
     @Unique
     private static boolean TooltipTweaks$shouldHideHoverText(ItemStack stack) {
         if (stack.getCreatorNamespace().equals("farmersdelight") && stack.has(DataComponents.CONSUMABLE)) {
