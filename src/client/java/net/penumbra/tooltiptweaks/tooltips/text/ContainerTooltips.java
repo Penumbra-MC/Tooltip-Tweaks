@@ -16,15 +16,10 @@ import java.util.Map;
 
 public class ContainerTooltips implements TextTooltipProvider {
 
-    private static final Component UNKNOWN_CONTENTS_TEXT = Component.translatable("container.shulkerBox.unknownContents");
     private final LinkedHashMap<Item, Integer> ITEM_COUNT_MAP = new LinkedHashMap<>();
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
-        if (stack.has(DataComponents.CONTAINER_LOOT)) {
-            lines.add(UNKNOWN_CONTENTS_TEXT);
-        }
-
         var display = config.containerStyle;
         if (stack.has(DataComponents.CONTAINER)) {
             if (display == ContainerStyle.LIST_PER_ITEM) addPerItemTooltips(stack, lines);
