@@ -2,6 +2,7 @@ package net.penumbra.tooltiptweaks;
 
 import com.google.common.reflect.Reflection;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentType;
@@ -11,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
+import net.penumbra.tooltiptweaks.tooltips.ConvertibleTooltipData;
 import net.penumbra.tooltiptweaks.tooltips.ConvertibleTooltips;
 import net.penumbra.tooltiptweaks.tooltips.text.*;
 import org.slf4j.Logger;
@@ -27,10 +29,10 @@ public class TooltipTweaks implements ClientModInitializer {
     }
 
     public static boolean creative() {
-        Minecraft client = Minecraft.getInstance();
-        LocalPlayer player = client.player;
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
         if (player == null) return false;
-        return player.getAbilities().instabuild;
+        return player.hasInfiniteMaterials();
     }
 
     public static boolean shows(ItemStack stack, DataComponentType<?> component) {
@@ -64,5 +66,6 @@ public class TooltipTweaks implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Reflection.initialize(TooltipTweaksConfig.class, ConvertibleTooltips.class);
+        ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ConvertibleTooltipData convertible ? convertible.getComponent() : null);
     }
 }

@@ -3,8 +3,9 @@ package net.penumbra.tooltiptweaks.tooltips.gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,7 +47,7 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-        Identifier assetId = Identifier.fromNamespaceAndPath(variant.assetId().getNamespace(), "textures/painting/" + variant.assetId().getPath() + ".png");
-        graphics.blit(RenderPipelines.GUI_TEXTURED, assetId, x, y, 0, 0, variant.width() * 16, variant.height() * 16, variant.width() * 16, variant.height() * 16);
+        TextureAtlasSprite sprite = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(variant.assetId());
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, variant.width() * 16, variant.height() * 16);
     }
 }

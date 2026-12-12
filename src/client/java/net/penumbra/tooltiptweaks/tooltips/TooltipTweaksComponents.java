@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.food.FoodProperties;
 
 import java.util.Arrays;
 import java.util.List;
@@ -11,13 +12,9 @@ import java.util.List;
 public class TooltipTweaksComponents {
 
     public static final ChatFormatting NUTRITION_COLOR = ChatFormatting.GOLD;
+    public static final FoodProperties CAKE_FOOD = new FoodProperties(14, 2.8F, false);
     
-    public static final ChatFormatting BENEFICIAL_STATUS_EFFECT_COLOR = ChatFormatting.BLUE;
     public static final ChatFormatting NEUTRAL_STATUS_EFFECT_COLOR = ChatFormatting.BLUE;
-    public static final ChatFormatting HARMFUL_STATUS_EFFECT_COLOR = ChatFormatting.DARK_PURPLE;
-
-    public static final ChatFormatting POSITIVE_MODIFIER_COLOR = ChatFormatting.DARK_GREEN;
-    public static final ChatFormatting NEGATIVE_MODIFIER_COLOR = ChatFormatting.RED;
 
     public static final MutableComponent WHEN_CONSUMED_HEADER = Component.translatable("tooltiptweaks.ui.when_consumed").withStyle(ChatFormatting.GRAY);
     public static final MutableComponent WHEN_FULLY_CONSUMED_HEADER = Component.translatable("tooltiptweaks.ui.when_fully_consumed").withStyle(ChatFormatting.GRAY);

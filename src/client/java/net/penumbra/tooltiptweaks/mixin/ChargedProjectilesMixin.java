@@ -23,51 +23,9 @@ public abstract class ChargedProjectilesMixin {
             method = "addProjectileTooltip",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;",
-                    ordinal = 0
+                    target = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;"
             )
     )
-    private static MutableComponent TooltipTweaks$recolorProjectilePrefix1(String string, Object[] objects, Operation<MutableComponent> original) {
-        return TooltipTweaks$recolorProjectilePrefix(string, objects, original);
-    }
-
-    @WrapOperation(
-            method = "addProjectileTooltip",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;",
-                    ordinal = 1
-            )
-    )
-    private static MutableComponent TooltipTweaks$recolorProjectilePrefix2(String string, Object[] objects, Operation<MutableComponent> original) {
-        return TooltipTweaks$recolorProjectilePrefix(string, objects, original);
-    }
-
-    @WrapOperation(
-            method = "addProjectileTooltip",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;getDisplayName()Lnet/minecraft/network/chat/Component;",
-                    ordinal = 0
-            )
-    )
-    private static Component TooltipTweaks$recolorProjectileName1(ItemStack instance, Operation<Component> original) {
-        return TooltipTweaks$recolorProjectileName(instance, original);
-    }
-
-    @WrapOperation(
-            method = "addProjectileTooltip",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;getDisplayName()Lnet/minecraft/network/chat/Component;",
-                    ordinal = 1
-            )
-    )
-    private static Component TooltipTweaks$recolorProjectileName2(ItemStack instance, Operation<Component> original) {
-        return TooltipTweaks$recolorProjectileName(instance, original);
-    }
-
-    @Unique
     private static MutableComponent TooltipTweaks$recolorProjectilePrefix(String string, Object[] objects, Operation<MutableComponent> original) {
         MutableComponent component = original.call(string, objects);
 
@@ -78,7 +36,13 @@ public abstract class ChargedProjectilesMixin {
         return component;
     }
 
-    @Unique
+    @WrapOperation(
+            method = "addProjectileTooltip",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;getDisplayName()Lnet/minecraft/network/chat/Component;"
+            )
+    )
     private static Component TooltipTweaks$recolorProjectileName(ItemStack stack, Operation<Component> original) {
         Component component = original.call(stack);
 

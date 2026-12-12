@@ -45,7 +45,7 @@ public class CompassTooltips implements TextTooltipProvider {
             }
 
             if (stack.is(Items.RECOVERY_COMPASS)) {
-                target = minecraft.player.getLastDeathLocation();
+                target = player.getLastDeathLocation();
                 header = tooltip("header.last_death_location");
             }
         }
@@ -86,7 +86,7 @@ public class CompassTooltips implements TextTooltipProvider {
                 }
 
                 if (config.displayCompassDimension) {
-                    MutableComponent dimension = Component.translatable(Util.makeDescriptionId("dimension", targetDimension.identifier())).withStyle(valueColor);;
+                    MutableComponent dimension = Component.translatable(Util.makeDescriptionId("dimension", targetDimension.identifier())).withStyle(valueColor);
                     MutableComponent component = tooltip("dimension", dimension);
 
                     lines.add(CommonComponents.space().append(component.withStyle(infoColor)));

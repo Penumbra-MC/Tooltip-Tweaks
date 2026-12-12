@@ -13,6 +13,8 @@ import net.penumbra.tooltiptweaks.config.options.IconLocation;
 import net.penumbra.tooltiptweaks.config.options.NourishmentDisplay;
 import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
 
+import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.CAKE_FOOD;
+
 public class FoodGuiTooltip implements GuiTooltipProvider {
 
     private ItemStack stack;
@@ -28,7 +30,7 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
     public GuiTooltipProvider withStack(ItemStack stack) {
         FoodGuiTooltip tooltip = new FoodGuiTooltip();
         tooltip.stack = stack;
-        tooltip.component = stack.get(DataComponents.FOOD);
+        tooltip.component = stack.is(Items.CAKE) ? CAKE_FOOD : stack.get(DataComponents.FOOD);
 
         return tooltip;
     }
@@ -58,12 +60,11 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
     }
 
     private int getNutrition() {
-        return stack.is(Items.CAKE) ? 14 : component.nutrition();
+        return component.nutrition();
     }
 
     private int getSaturation() {
-        float value = stack.is(Items.CAKE) ? 2.8F : component.saturation();
-        return (int) value;
+        return (int) component.saturation();
     }
 
     @Override

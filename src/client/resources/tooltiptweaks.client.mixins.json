@@ -7,7 +7,6 @@
     },
     "client": [
         "ChargedProjectilesMixin",
-        "ClientTooltipComponentMixin",
         "ItemContainerContentsMixin",
         "ItemEnchantmentsMixin",
         "ItemMixin",

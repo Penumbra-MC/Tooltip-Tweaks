@@ -12,6 +12,7 @@ import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
 import java.text.DecimalFormat;
 import java.util.List;
 
+import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.CAKE_FOOD;
 import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.NUTRITION_COLOR;
 import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.addConsumedHeader;
 
@@ -23,8 +24,8 @@ public class NutritionTooltips implements TextTooltipProvider {
 
         if (stack.is(Items.CAKE) && config.nourishmentDisplay != NourishmentDisplay.DISABLED) {
             addConsumedHeader(lines, true);
-            addNutrition(lines, 14);
-            if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) addSaturation(lines, 2.8F);
+            addNutrition(lines, CAKE_FOOD.nutrition());
+            if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) addSaturation(lines, CAKE_FOOD.saturation());
         }
 
         if (stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE)) {

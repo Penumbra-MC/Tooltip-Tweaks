@@ -1,6 +1,7 @@
 package net.penumbra.tooltiptweaks.tooltips.text;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -75,7 +76,7 @@ public class ClockTooltips implements TextTooltipProvider {
     }
 
     private long dayCount(ClientLevel level) {
-        return level.getOverworldClockTime() / 24000L;
+        return level.getOverworldClockTime() / SharedConstants.TICKS_PER_GAME_DAY;
     }
 
     private Component getDayText(ClientLevel level) {

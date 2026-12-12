@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
@@ -20,6 +21,7 @@ import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.DurabilityStyle;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
+import net.penumbra.tooltiptweaks.tooltips.TooltipLinesConsumer;
 import net.penumbra.tooltiptweaks.tooltips.text.StatusEffectTooltips;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
@@ -31,6 +33,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -38,13 +41,6 @@ import java.util.function.Consumer;
 public abstract class ItemStackMixin {
 
     @Unique private static final TooltipTweaksConfig config = TooltipTweaksConfig.getInstance();
-    @Unique private final ItemStack stack = (ItemStack) (Object) this;
-    @Unique private List<Component> lines;
-
-    @ModifyVariable(method = "getTooltipLines", at = @At("STORE"), ordinal = 0)
-    private List<Component> TooltipTweaks$saveLinesLocally(List<Component> lines) {
-        return this.lines = lines;
-    }
 
     @ModifyVariable(
             method = "addAttributeTooltips",
@@ -52,11 +48,15 @@ public abstract class ItemStackMixin {
             argsOnly = true
     )
     private Consumer<Component> TooltipTweaks$wrapConsumer(Consumer<Component> original) {
-        return component -> {
-            if (component != CommonComponents.EMPTY || !lines.contains(CommonComponents.EMPTY)) {
-                original.accept(component);
-            }
-        };
+        if (original instanceof TooltipLinesConsumer tooltip) {
+            return component -> {
+                if (component != CommonComponents.EMPTY || !tooltip.lines().contains(CommonComponents.EMPTY)) {
+                    original.accept(component);
+                }
+            };
+        }
+
+        return original;
     }
 
     @Inject(
@@ -67,8 +67,8 @@ public abstract class ItemStackMixin {
                     shift = At.Shift.AFTER
             )
     )
-    private void TooltipTweaks$appendBeforeHoverText(Item.TooltipContext context, Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> info) {
-        TooltipTweaks.appendBeforeHoverText(stack, lines);
+    private void TooltipTweaks$appendBeforeHoverText(Item.TooltipContext context, Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> info, @Local List<Component> lines) {
+        TooltipTweaks.appendBeforeHoverText((ItemStack) (Object) this, lines);
     }
 
     @Inject(
@@ -87,6 +87,8 @@ public abstract class ItemStackMixin {
 
     @Unique
     private boolean TooltipTweaks$showsTrimOrEnchantments(TooltipDisplay display) {
+        ItemStack stack = (ItemStack) (Object) this;
+
         if (display.shows(DataComponents.TRIM) && stack.has(DataComponents.TRIM)) return true;
         if (display.shows(DataComponents.ENCHANTMENTS) && stack.isEnchanted()) return true;
         return display.shows(DataComponents.STORED_ENCHANTMENTS) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
@@ -109,7 +111,13 @@ public abstract class ItemStackMixin {
             original.call(instance, stack, context, display, consumer, flag);
         }
 
-        TooltipTweaks.appendAfterHoverText(stack, lines);
+        if (consumer instanceof TooltipLinesConsumer tooltip) {
+            TooltipTweaks.appendAfterHoverText(stack, tooltip.lines());
+        } else {
+            List<Component> lines = new ArrayList<>();
+            TooltipTweaks.appendAfterHoverText(stack, lines);
+            lines.forEach(consumer);
+        }
     }
 
     @WrapWithCondition(
@@ -145,8 +153,8 @@ public abstract class ItemStackMixin {
                     target = "Lnet/minecraft/world/item/ItemStack;addDetailsToTooltip(Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/TooltipFlag;Ljava/util/function/Consumer;)V"
             )
     )
-    private void TooltipTweaks$appendAfterDetails(ItemStack instance, Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, Operation<Void> original) {
-        original.call(instance, context, display, player, flag, consumer);
-        TooltipTweaks.appendAfterDetails(stack, lines);
+    private void TooltipTweaks$appendAfterDetails(ItemStack instance, Item.TooltipContext context, TooltipDisplay display, @Nullable Player player, TooltipFlag flag, Consumer<Component> consumer, Operation<Void> original, @Local List<Component> lines) {
+        original.call(instance, context, display, player, flag, new TooltipLinesConsumer(lines, consumer));
+        TooltipTweaks.appendAfterDetails(instance, lines);
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.TippedArrowItem;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -102,7 +103,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
 
         if (component == DataComponents.OMINOUS_BOTTLE_AMPLIFIER) {
             OminousBottleAmplifier amplifier = stack.get(DataComponents.OMINOUS_BOTTLE_AMPLIFIER);
-            return List.of(new MobEffectInstance(MobEffects.BAD_OMEN, 120000, amplifier.value(), false, false, true));
+            return List.of(new MobEffectInstance(MobEffects.BAD_OMEN, OminousBottleAmplifier.EFFECT_DURATION, amplifier.value(), false, false, true));
         }
 
         return effects;
@@ -125,23 +126,12 @@ public class StatusEffectTooltips implements TextTooltipProvider {
             addStatusEffectHeader(lines);
 
             statusEffects.forEach((instance) -> {
-                MobEffectCategory category = instance.getEffect().value().getCategory();
-
-                MutableComponent text = Component.translatable(instance.getDescriptionId());
-
-                if (instance.getAmplifier() > 0)
-                    text = Component.translatable("potion.withAmplifier", text, Component.translatable("potion.potency." + instance.getAmplifier()));
+                MutableComponent text = PotionContents.getPotionDescription(instance.getEffect(), instance.getAmplifier());
 
                 if (!instance.endsWithin(20))
                     text = Component.translatable("potion.withDuration", text, MobEffectUtil.formatDuration(instance, stack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), minecraft.level.tickRateManager().tickrate()));
 
-                ChatFormatting formatting = switch (category) {
-                    case BENEFICIAL -> BENEFICIAL_STATUS_EFFECT_COLOR;
-                    case NEUTRAL -> NEUTRAL_STATUS_EFFECT_COLOR;
-                    default -> HARMFUL_STATUS_EFFECT_COLOR;
-                };
-
-                lines.add(Component.literal(" ").append(text.withStyle(formatting)));
+                lines.add(Component.literal(" ").append(text.withStyle(instance.getEffect().value().getCategory().getTooltipFormatting())));
             });
         }
     }
@@ -176,12 +166,6 @@ public class StatusEffectTooltips implements TextTooltipProvider {
 
         addModifiersHeader(lines);
 
-        modifiers.forEach((pair) -> {
-            AttributeModifier modifier = pair.getSecond();
-            double value = (modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE && modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) ? modifier.amount() : modifier.amount() * 100.0;
-            String modifierKey = modifier.amount() > 0.0 ? "attribute.modifier.plus." : "attribute.modifier.take.";
-
-            lines.add(Component.translatable(modifierKey + modifier.operation().id(), ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(Math.abs(value)), Component.translatable(pair.getFirst().value().getDescriptionId())).withStyle(modifier.amount() > 0.0 ? POSITIVE_MODIFIER_COLOR : NEGATIVE_MODIFIER_COLOR));
-        });
+        modifiers.forEach((pair) -> ItemAttributeModifiers.Display.attributeModifiers().apply(lines::add, null, pair.getFirst(), pair.getSecond()));
     }
 }
