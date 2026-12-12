@@ -1,8 +1,10 @@
 package net.penumbra.tooltiptweaks.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,7 @@ import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.DurabilityStyle;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
+import net.penumbra.tooltiptweaks.tooltips.text.StatusEffectTooltips;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -107,6 +110,17 @@ public abstract class ItemStackMixin {
         }
 
         TooltipTweaks.appendAfterHoverText(stack, lines);
+    }
+
+    @WrapWithCondition(
+            method = "addDetailsToTooltip",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;addToTooltip(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V"
+            )
+    )
+    private boolean TooltipTweaks$hideReplacedEffects(ItemStack instance, DataComponentType<?> component, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> consumer, TooltipFlag flag) {
+        return !StatusEffectTooltips.replacesVanillaEffects(instance, component);
     }
 
     @Unique

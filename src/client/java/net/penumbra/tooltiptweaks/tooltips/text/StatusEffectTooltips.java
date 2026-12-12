@@ -39,36 +39,40 @@ public class StatusEffectTooltips implements TextTooltipProvider {
     @Override
     public void register(ItemStack stack, List<Component> lines) {
         gatherEffects(stack);
+        boolean showEffects = EffectDisplay.canDisplay(style) && configAllows(stack);
 
-        if (EffectDisplay.canDisplay(style) && configAllows(stack)) addAppliedStatusEffects(stack, lines);
+        if (showEffects) addAppliedStatusEffects(stack, lines);
         if (OtherEffectDisplay.canDisplay(config.otherEffectDisplay)) addRemoveEffectTooltips(stack, lines);
-        if (OtherEffectDisplay.canDisplay(config.modifierDisplay)) addModifiers(lines);
+        if (showEffects && OtherEffectDisplay.canDisplay(config.modifierDisplay)) addModifiers(lines);
     }
 
-    private boolean configAllows(ItemStack stack) {
+    public static boolean replacesVanillaEffects(ItemStack stack, DataComponentType<?> component) {
+        return getEffectComponent(stack) == component && configAllows(stack);
+    }
+
+    private static boolean configAllows(ItemStack stack) {
         if (stack.getItem() instanceof PotionItem || stack.is(Items.OMINOUS_BOTTLE)) return config.updatePotionTooltips;
         if (stack.is(Items.TIPPED_ARROW) || stack.is(Items.SPECTRAL_ARROW)) return config.updateTippedArrowTooltips;
+
         return true;
     }
 
+    private static DataComponentType<?> getEffectComponent(ItemStack stack) {
+        if (stack.is(Items.SUSPICIOUS_STEW)) return DataComponents.SUSPICIOUS_STEW_EFFECTS;
+        if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof TippedArrowItem) return DataComponents.POTION_CONTENTS;
+        if (stack.is(Items.OMINOUS_BOTTLE)) return DataComponents.OMINOUS_BOTTLE_AMPLIFIER;
+
+        return DataComponents.CONSUMABLE;
+    }
+
     public void gatherEffects(ItemStack stack) {
-        DataComponentType<?> component = DataComponents.CONSUMABLE;
+        DataComponentType<?> component = getEffectComponent(stack);
         style = config.foodEffectDisplay;
 
-        if (stack.is(Items.SUSPICIOUS_STEW)) {
-            component = DataComponents.SUSPICIOUS_STEW_EFFECTS;
-            style = config.stewEffectDisplay;
-        }
-        if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof TippedArrowItem) {
-            component = DataComponents.POTION_CONTENTS;
-            style = EffectDisplay.ALL_EFFECTS;
-        }
-        if (stack.is(Items.OMINOUS_BOTTLE)) {
-            component = DataComponents.OMINOUS_BOTTLE_AMPLIFIER;
-            style = EffectDisplay.ALL_EFFECTS;
-        }
+        if (component == DataComponents.SUSPICIOUS_STEW_EFFECTS) style = config.stewEffectDisplay;
+        if (component == DataComponents.POTION_CONTENTS || component == DataComponents.OMINOUS_BOTTLE_AMPLIFIER) style = EffectDisplay.ALL_EFFECTS;
 
-        statusEffects = getAppliedStatusEffects(stack, component);
+        statusEffects = getAppliedStatusEffects(stack, component).stream().filter((instance) -> style != EffectDisplay.POSITIVE_EFFECTS_ONLY || creative() || instance.getEffect().value().getCategory() != MobEffectCategory.HARMFUL).toList();
     }
 
     private List<MobEffectInstance> getAppliedStatusEffects(ItemStack stack, DataComponentType<?> component) {
@@ -86,6 +90,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
                 if (entry instanceof ApplyStatusEffectsConsumeEffect effect) effects.addAll(effect.effects());
             });
         }
+
         if (component == DataComponents.SUSPICIOUS_STEW_EFFECTS) {
             stack.get(DataComponents.SUSPICIOUS_STEW_EFFECTS).effects().forEach(effect -> effects.add(effect.createEffectInstance()));
         }
@@ -110,17 +115,15 @@ public class StatusEffectTooltips implements TextTooltipProvider {
 
         if (isPotion && statusEffects.isEmpty()) {
             addStatusEffectHeader(lines);
-
             lines.add(Component.literal(" ").append(Component.translatable("effect.none").withStyle(ChatFormatting.DARK_GRAY)));
+
             return;
         }
 
-        List<MobEffectInstance> filtered = statusEffects.stream().filter((instance) -> style != EffectDisplay.POSITIVE_EFFECTS_ONLY || creative() || instance.getEffect().value().getCategory() != MobEffectCategory.HARMFUL).toList();
-
-        if (!filtered.isEmpty() && minecraft.level != null) {
+        if (minecraft.level != null) {
             addStatusEffectHeader(lines);
 
-            filtered.forEach((instance) -> {
+            statusEffects.forEach((instance) -> {
                 MobEffectCategory category = instance.getEffect().value().getCategory();
 
                 MutableComponent text = Component.translatable(instance.getDescriptionId());
@@ -128,21 +131,22 @@ public class StatusEffectTooltips implements TextTooltipProvider {
                 if (instance.getAmplifier() > 0)
                     text = Component.translatable("potion.withAmplifier", text, Component.translatable("potion.potency." + instance.getAmplifier()));
 
-                if (instance.getDuration() > 20)
-                    text = Component.translatable("potion.withDuration", text, MobEffectUtil.formatDuration(instance, stack.is(Items.LINGERING_POTION) ? 0.25F : 1.0F, minecraft.level.tickRateManager().tickrate()));
+                if (!instance.endsWithin(20))
+                    text = Component.translatable("potion.withDuration", text, MobEffectUtil.formatDuration(instance, stack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), minecraft.level.tickRateManager().tickrate()));
 
                 ChatFormatting formatting = switch (category) {
                     case BENEFICIAL -> BENEFICIAL_STATUS_EFFECT_COLOR;
                     case NEUTRAL -> NEUTRAL_STATUS_EFFECT_COLOR;
                     default -> HARMFUL_STATUS_EFFECT_COLOR;
                 };
+
                 lines.add(Component.literal(" ").append(text.withStyle(formatting)));
             });
         }
     }
 
     public void addRemoveEffectTooltips(ItemStack stack, List<Component> lines) {
-        if (OtherEffectDisplay.canDisplay(config.modifierDisplay) && stack.has(DataComponents.CONSUMABLE)) {
+        if (stack.has(DataComponents.CONSUMABLE)) {
             Consumable component = stack.get(DataComponents.CONSUMABLE);
 
             component.onConsumeEffects().forEach((effect) -> {
@@ -175,6 +179,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
             AttributeModifier modifier = pair.getSecond();
             double value = (modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE && modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) ? modifier.amount() : modifier.amount() * 100.0;
             String modifierKey = modifier.amount() > 0.0 ? "attribute.modifier.plus." : "attribute.modifier.take.";
+
             lines.add(Component.translatable(modifierKey + modifier.operation().id(), ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(Math.abs(value)), Component.translatable(pair.getFirst().value().getDescriptionId())).withStyle(modifier.amount() > 0.0 ? POSITIVE_MODIFIER_COLOR : NEGATIVE_MODIFIER_COLOR));
         });
     }

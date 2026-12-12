@@ -11,9 +11,6 @@
         "ItemContainerContentsMixin",
         "ItemEnchantmentsMixin",
         "ItemMixin",
-        "ItemStackMixin",
-        "OminousBottleAmplifierMixin",
-        "PotionContentsMixin",
-        "SuspiciousStewEffectsMixin"
+        "ItemStackMixin"
     ]
 }
