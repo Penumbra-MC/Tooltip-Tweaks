@@ -1,5 +1,6 @@
 package net.penumbra.tooltiptweaks.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
+import net.penumbra.tooltiptweaks.config.options.DurabilityStyle;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
@@ -85,6 +87,11 @@ public abstract class ItemStackMixin {
         if (display.shows(DataComponents.TRIM) && stack.has(DataComponents.TRIM)) return true;
         if (display.shows(DataComponents.ENCHANTMENTS) && stack.isEnchanted()) return true;
         return display.shows(DataComponents.STORED_ENCHANTMENTS) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+    }
+
+    @ModifyExpressionValue(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamaged()Z"))
+    private boolean TooltipTweaks$hideAdvancedDurability(boolean original) {
+        return original && config.durabilityStyle == DurabilityStyle.DISABLED;
     }
 
     @WrapOperation(
