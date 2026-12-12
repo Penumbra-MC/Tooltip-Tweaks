@@ -1,5 +1,6 @@
 package net.penumbra.tooltiptweaks.tooltips.gui;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
+import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 
 import static net.minecraft.core.component.DataComponents.PAINTING_VARIANT;
 
@@ -27,7 +29,7 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        if (!config.displayPaintings || !stack.is(Items.PAINTING) || minecraft.level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) {
+        if (!TooltipTweaksConfig.getInstance().displayPaintings || !stack.is(Items.PAINTING) || Minecraft.getInstance().level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) {
             return false;
         } else {
             Holder<PaintingVariant> holder = stack.get(PAINTING_VARIANT);
@@ -47,7 +49,7 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-        TextureAtlasSprite sprite = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(variant.assetId());
+        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(variant.assetId());
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, variant.width() * 16, variant.height() * 16);
     }
 }

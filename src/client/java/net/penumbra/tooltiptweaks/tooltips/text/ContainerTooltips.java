@@ -7,82 +7,76 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
-import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class ContainerTooltips implements TextTooltipProvider {
 
-    private final LinkedHashMap<Component, Integer> ITEM_COUNT_MAP = new LinkedHashMap<>();
-
     @Override
     public void register(ItemStack stack, List<Component> lines) {
-        var display = config.containerStyle;
+        ContainerStyle display = config.containerStyle;
+
         if (TooltipTweaks.shows(stack, DataComponents.CONTAINER)) {
-            if (display == ContainerStyle.LIST_PER_ITEM) addPerItemTooltips(stack, lines);
-            if (display == ContainerStyle.LIST_PER_STACK) addPerStackTooltips(stack, lines);
+            switch (display) {
+                case LIST_PER_ITEM -> addPerItemTooltips(stack, lines);
+                case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
+            }
         }
     }
 
     private void addPerItemTooltips(ItemStack stack, List<Component> lines) {
+        Map<Component, Integer> itemCounts = new LinkedHashMap<>();
 
-        // Go through the inventory and add items to a HashMap
-        for (ItemStack itemStack : containerItems(stack)) {
-            Component item = itemStack.getItemName();
-            int count = itemStack.getCount();
+        // Collect container items in itemCounts
+        for (ItemStack other : containerItems(stack)) {
+            Component item = other.getItemName();
+            int count = other.getCount();
 
-            if (!ITEM_COUNT_MAP.containsKey(item)) ITEM_COUNT_MAP.put(item, count); else ITEM_COUNT_MAP.put(item, ITEM_COUNT_MAP.get(item) + count);
+            itemCounts.merge(item, count, Integer::sum);
         }
 
-        int maxrenderedLines = config.containerEntries;
-        int renderedLines = 0;
-        int moreItems = 0;
+        List<Component> entries = new ArrayList<>();
 
-        // Go through the HashMap and render lines based on the item and count data
-        for (Map.Entry<Component, Integer> set : ITEM_COUNT_MAP.entrySet()) {
-            MutableComponent name = set.getKey().plainCopy();
-
-            Integer count = set.getValue();
-
-            if (renderedLines < maxrenderedLines) {
-                lines.add(name.withStyle(ChatFormatting.GRAY).append(Component.translatable("tooltiptweaks.ui.container.entry", count).withStyle(ChatFormatting.WHITE)));
-                renderedLines++;
-            } else {
-                moreItems++;
-            }
+        // Add line for each item and count
+        for (Map.Entry<Component, Integer> itemCount : itemCounts.entrySet()) {
+            entries.add(createEntryLine(itemCount.getKey(), itemCount.getValue()));
         }
 
-        if (renderedLines >= maxrenderedLines && moreItems > 0) {
-            lines.add(Component.translatable("tooltiptweaks.ui.container.more", moreItems).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
-        }
+        addEntryLines(entries, lines);
     }
 
-    private static @NonNull List<ItemStack> containerItems(ItemStack stack) {
-        return stack.get(DataComponents.CONTAINER).allItemsCopyStream().filter(item -> !item.isEmpty()).toList();
+    private static List<ItemStack> containerItems(ItemStack stack) {
+        return stack.get(DataComponents.CONTAINER).nonEmptyItemCopyStream().toList();
     }
 
     private void addPerStackTooltips(ItemStack stack, List<Component> lines) {
+        List<Component> entries = new ArrayList<>();
 
-        int maxrenderedLines = config.containerEntries;
-        int renderedLines = 0;
-        int moreItems = 0;
-
-        for (ItemStack itemStack : containerItems(stack)) {
-            MutableComponent name = itemStack.getHoverName().plainCopy();
-            int count = itemStack.getCount();
-
-            if (renderedLines < maxrenderedLines) {
-                lines.add(name.withStyle(ChatFormatting.GRAY).append(Component.translatable("tooltiptweaks.ui.container.entry", count).withStyle(ChatFormatting.WHITE)));
-                renderedLines++;
-            } else {
-                moreItems++;
-            }
+        for (ItemStack other : containerItems(stack)) {
+            entries.add(createEntryLine(other.getHoverName(), other.getCount()));
         }
 
-        if (renderedLines >= maxrenderedLines && moreItems > 0) {
-            lines.add(Component.translatable("tooltiptweaks.ui.container.more", moreItems).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+        addEntryLines(entries, lines);
+    }
+
+    private static Component createEntryLine(Component name, int count) {
+        MutableComponent line = name.plainCopy().withStyle(ChatFormatting.GRAY);
+        Component countText = Component.translatable("tooltiptweaks.ui.container.entry", count).withStyle(ChatFormatting.WHITE);
+
+        return line.append(countText);
+    }
+
+    private static void addEntryLines(List<Component> entries, List<Component> lines) {
+        int maxEntries = config.containerEntries;
+        int moreEntries = entries.size() - maxEntries;
+
+        entries.stream().limit(maxEntries).forEach(lines::add);
+
+        if (moreEntries > 0) {
+            lines.add(Component.translatable("tooltiptweaks.ui.container.more", moreEntries).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         }
     }
 }

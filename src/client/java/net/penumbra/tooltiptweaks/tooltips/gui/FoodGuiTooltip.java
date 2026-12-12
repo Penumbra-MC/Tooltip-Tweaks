@@ -9,10 +9,12 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
+import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.IconLocation;
 import net.penumbra.tooltiptweaks.config.options.NourishmentDisplay;
 import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
 
+import static net.penumbra.tooltiptweaks.config.options.NourishmentDisplay.NUTRITION_AND_SATURATION;
 import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.CAKE_FOOD;
 
 public class FoodGuiTooltip implements GuiTooltipProvider {
@@ -26,6 +28,8 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
     private static final Identifier SATURATION_HALF_TEXTURE = TooltipTweaks.id("hud/saturation_half");
     private static final Identifier SATURATION_FULL_TEXTURE = TooltipTweaks.id("hud/saturation_full");
 
+    private static final int MAX_ICONS = 10;
+
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
         FoodGuiTooltip tooltip = new FoodGuiTooltip();
@@ -37,26 +41,29 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        if (config.nourishmentStyle != NourishmentStyle.ICONS) return false;
-        if (config.nourishmentDisplay == NourishmentDisplay.DISABLED) return false;
-        if (!TooltipTweaks.displayShows(stack, DataComponents.FOOD)) return false;
-
-        return (stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE)) || stack.is(Items.CAKE);
+        if (TooltipTweaksConfig.getInstance().nourishmentStyle != NourishmentStyle.ICONS || displayIs(NourishmentDisplay.DISABLED) || !TooltipTweaks.displayShows(stack, DataComponents.FOOD)) {
+            return false;
+        } else {
+            boolean isConsumableFood = stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE);
+            return isConsumableFood || stack.is(Items.CAKE);
+        }
     }
 
     @Override
     public int getWidth(Font font) {
-        int offset = config.nourishmentIconLocation == IconLocation.BELOW ? 0 : font.width(stack.getHoverName());
+        int offset = iconsAt(IconLocation.BELOW) ? 0 : font.width(stack.getHoverName());
         int width = getNutrition() * 4;
 
-        if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) width = Math.max(width, getSaturation() * 4);
+        if (displayIs(NUTRITION_AND_SATURATION)) {
+            width = Math.max(width, getSaturation() * 4);
+        }
 
-        return offset + width + 4;
+        return offset + Math.min(width, MAX_ICONS * 8) + 4;
     }
 
     @Override
     public int getHeight(Font font) {
-        return (config.nourishmentIconLocation == IconLocation.BELOW) ? 12 : 0;
+        return iconsAt(IconLocation.BELOW) ? 12 : 0;
     }
 
     private int getNutrition() {
@@ -64,18 +71,20 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
     }
 
     private int getSaturation() {
-        return (int) component.saturation();
+        return Math.round(component.saturation());
     }
 
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-        int xOffset = (config.nourishmentIconLocation == IconLocation.BESIDE) ? font.width(stack.getHoverName()) + 2 : 0;
-        int yOffset = (config.nourishmentIconLocation == IconLocation.BESIDE) ? -12 : 0;
+        boolean isBeside = iconsAt(IconLocation.BESIDE);
+
+        int xOffset = isBeside ? font.width(stack.getHoverName()) + 2 : 0;
+        int yOffset = isBeside ? -12 : 0;
 
         int rx = x + xOffset;
         int ry = y + yOffset;
 
-        for (int index = 0; index < 10; index++) {
+        for (int index = 0; index < MAX_ICONS; index++) {
 
             if (index * 2 + 1 < getNutrition()) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_FULL_TEXTURE, rx + index * 8, ry, 9, 9);
@@ -85,7 +94,7 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_HALF_TEXTURE, rx + index * 8, ry, 9, 9);
             }
 
-            if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) {
+            if (displayIs(NUTRITION_AND_SATURATION)) {
                 if (index * 2 + 1 < getSaturation()) {
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SATURATION_FULL_TEXTURE, rx + index * 8, ry, 9, 9);
                 }
@@ -95,5 +104,13 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
                 }
             }
         }
+    }
+
+    private static boolean displayIs(NourishmentDisplay nourishmentDisplay) {
+        return TooltipTweaksConfig.getInstance().nourishmentDisplay == nourishmentDisplay;
+    }
+
+    private static boolean iconsAt(IconLocation location) {
+        return TooltipTweaksConfig.getInstance().nourishmentIconLocation == location;
     }
 }

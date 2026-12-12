@@ -1,5 +1,6 @@
 package net.penumbra.tooltiptweaks.tooltips.gui;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
+import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import org.jetbrains.annotations.Nullable;
 
 public class MapGuiTooltip implements GuiTooltipProvider {
@@ -22,7 +24,7 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
     @Nullable
     private MapItemSavedData getMapItemSavedData() {
-        ClientLevel level = minecraft.level;
+        ClientLevel level = Minecraft.getInstance().level;
         return level != null ? MapItem.getSavedData(mapId, level) : null;
     }
 
@@ -36,7 +38,7 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        return TooltipTweaks.shows(stack, DataComponents.MAP_ID) && config.displayMaps;
+        return TooltipTweaks.shows(stack, DataComponents.MAP_ID) && TooltipTweaksConfig.getInstance().displayMaps;
     }
 
     @Override
@@ -61,7 +63,7 @@ public class MapGuiTooltip implements GuiTooltipProvider {
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(i, j);
         guiGraphics.pose().scale(f, f);
-        minecraft.getMapRenderer().extractRenderState(mapId, mapItemSavedData, mapRenderState);
+        Minecraft.getInstance().getMapRenderer().extractRenderState(mapId, mapItemSavedData, mapRenderState);
         guiGraphics.map(mapRenderState);
         guiGraphics.pose().popMatrix();
     }

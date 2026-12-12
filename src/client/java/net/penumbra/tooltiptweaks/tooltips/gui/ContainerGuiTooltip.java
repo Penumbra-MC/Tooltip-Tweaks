@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
+import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
 
 import java.util.List;
@@ -27,11 +28,11 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        return config.containerStyle.equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER);
+        return TooltipTweaksConfig.getInstance().containerStyle.equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER);
     }
 
     private boolean isEmpty() {
-        return component.allItemsCopyStream().filter(stack -> !stack.isEmpty()).toList().isEmpty();
+        return !component.nonEmptyItems().iterator().hasNext();
     }
 
     private int getRowCount() {
