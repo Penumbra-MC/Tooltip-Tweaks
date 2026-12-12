@@ -80,7 +80,7 @@ public class ClockTooltips implements TextTooltipProvider {
 
     private Component getDayText(ClientLevel level) {
         long dayCount = dayCount(level);
-        long finalDayCount = config.displayYearNumber ? (dayCount % 365) + 1 : dayCount;
+        long finalDayCount = (config.displayYearNumber ? dayCount % 365 : dayCount) + 1;
 
         Component value = !natural(level) ? UNKNOWN_TEXT : Component.literal(String.valueOf(finalDayCount));
         return Component.translatable("tooltiptweaks.ui.clock.day_number", value);
