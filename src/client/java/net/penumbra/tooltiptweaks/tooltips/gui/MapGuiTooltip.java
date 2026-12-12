@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.penumbra.tooltiptweaks.TooltipTweaks;
 import org.jetbrains.annotations.Nullable;
 
 public class MapGuiTooltip implements GuiTooltipProvider {
@@ -33,7 +34,7 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        return config.displayMaps && stack.has(DataComponents.MAP_ID);
+        return TooltipTweaks.shows(stack, DataComponents.MAP_ID) && config.displayMaps;
     }
 
     @Override
@@ -55,13 +56,11 @@ public class MapGuiTooltip implements GuiTooltipProvider {
     }
 
     private void extractMap(GuiGraphicsExtractor guiGraphics, MapId mapId, MapItemSavedData mapItemSavedData, int i, int j, float f) {
-        if (mapId != null && mapItemSavedData != null) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(i, j);
-            guiGraphics.pose().scale(f, f);
-            minecraft.getMapRenderer().extractRenderState(mapId, mapItemSavedData, mapRenderState);
-            guiGraphics.map(mapRenderState);
-            guiGraphics.pose().popMatrix();
-        }
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(i, j);
+        guiGraphics.pose().scale(f, f);
+        minecraft.getMapRenderer().extractRenderState(mapId, mapItemSavedData, mapRenderState);
+        guiGraphics.map(mapRenderState);
+        guiGraphics.pose().popMatrix();
     }
 }

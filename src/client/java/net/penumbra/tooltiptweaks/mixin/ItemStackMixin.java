@@ -128,13 +128,9 @@ public abstract class ItemStackMixin {
         if (stack.getCreatorNamespace().equals("farmersdelight") && stack.has(DataComponents.CONSUMABLE)) {
             List<ConsumeEffect> effects = stack.get(DataComponents.CONSUMABLE).onConsumeEffects();
 
-            if (effects.isEmpty()) {
-                return false;
-            } else {
-                for (ConsumeEffect effect : effects) {
-                    if (effect instanceof ApplyStatusEffectsConsumeEffect) {
-                        return stack.has(DataComponents.FOOD) ? !config.foodEffectDisplay.equals(EffectDisplay.DISABLED) : config.updatePotionTooltips;
-                    }
+            for (ConsumeEffect effect : effects) {
+                if (effect instanceof ApplyStatusEffectsConsumeEffect) {
+                    return stack.has(DataComponents.FOOD) ? !config.foodEffectDisplay.equals(EffectDisplay.DISABLED) : config.updatePotionTooltips;
                 }
             }
         }

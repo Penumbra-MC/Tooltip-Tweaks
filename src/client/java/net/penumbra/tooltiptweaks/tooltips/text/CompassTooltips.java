@@ -34,7 +34,7 @@ public class CompassTooltips implements TextTooltipProvider {
 
         if (stack.has(DataComponents.LODESTONE_TRACKER) && !stack.getCreatorNamespace().equals("enderscape")) {
             LodestoneTracker component = stack.get(DataComponents.LODESTONE_TRACKER);
-            if (component != null) {
+            if (TooltipTweaks.displayShows(stack, DataComponents.LODESTONE_TRACKER)) {
                 target = component.target();
                 header = tooltip("header.lodestone_location");
             }

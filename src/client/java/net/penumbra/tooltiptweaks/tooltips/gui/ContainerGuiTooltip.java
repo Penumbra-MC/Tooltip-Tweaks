@@ -17,13 +17,13 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public GuiTooltipProvider withStack(ItemStack stack) {
-        component = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        component = stack.get(DataComponents.CONTAINER);
         return this;
     }
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        return stack.getComponents().has(DataComponents.CONTAINER) && config.containerStyle == ContainerStyle.INVENTORY;
+        return config.containerStyle.equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER);
     }
 
     private boolean isEmpty() {

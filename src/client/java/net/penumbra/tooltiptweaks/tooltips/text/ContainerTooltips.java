@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
+import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
 import org.jspecify.annotations.NonNull;
 
@@ -21,7 +21,7 @@ public class ContainerTooltips implements TextTooltipProvider {
     @Override
     public void register(ItemStack stack, List<Component> lines) {
         var display = config.containerStyle;
-        if (stack.has(DataComponents.CONTAINER)) {
+        if (TooltipTweaks.shows(stack, DataComponents.CONTAINER)) {
             if (display == ContainerStyle.LIST_PER_ITEM) addPerItemTooltips(stack, lines);
             if (display == ContainerStyle.LIST_PER_STACK) addPerStackTooltips(stack, lines);
         }
@@ -31,12 +31,10 @@ public class ContainerTooltips implements TextTooltipProvider {
 
         // Go through the inventory and add items to a HashMap
         for (ItemStack itemStack : containerItems(stack)) {
-            if (!itemStack.isEmpty()) {
-                Item item = itemStack.getItem();
-                int count = itemStack.getCount();
+            Item item = itemStack.getItem();
+            int count = itemStack.getCount();
 
-                if (!ITEM_COUNT_MAP.containsKey(item)) ITEM_COUNT_MAP.put(item, count); else ITEM_COUNT_MAP.put(item, ITEM_COUNT_MAP.get(item) + count);
-            }
+            if (!ITEM_COUNT_MAP.containsKey(item)) ITEM_COUNT_MAP.put(item, count); else ITEM_COUNT_MAP.put(item, ITEM_COUNT_MAP.get(item) + count);
         }
 
         int maxrenderedLines = config.containerEntries;
@@ -63,7 +61,7 @@ public class ContainerTooltips implements TextTooltipProvider {
     }
 
     private static @NonNull List<ItemStack> containerItems(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).allItemsCopyStream().filter(item -> !item.isEmpty()).toList();
+        return stack.get(DataComponents.CONTAINER).allItemsCopyStream().filter(item -> !item.isEmpty()).toList();
     }
 
     private void addPerStackTooltips(ItemStack stack, List<Component> lines) {

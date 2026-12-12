@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.penumbra.tooltiptweaks.TooltipTweaks;
 
 import static net.minecraft.core.component.DataComponents.PAINTING_VARIANT;
 
@@ -22,11 +23,11 @@ public class PaintingGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        if (!config.displayPaintings || !stack.is(Items.PAINTING) || minecraft.level == null || !stack.has(PAINTING_VARIANT)) return false;
+        if (!config.displayPaintings || !stack.is(Items.PAINTING) || minecraft.level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) return false;
 
         Holder<PaintingVariant> holder = stack.get(PAINTING_VARIANT);
 
-        if (holder != null && holder.isBound()) {
+        if (holder.isBound()) {
             this.variant = holder.value();
             return true;
         }

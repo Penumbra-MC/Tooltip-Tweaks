@@ -35,6 +35,8 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
     public boolean canDisplay(ItemStack stack) {
         if (config.nourishmentStyle != NourishmentStyle.ICONS) return false;
         if (config.nourishmentDisplay == NourishmentDisplay.DISABLED) return false;
+        if (!TooltipTweaks.displayShows(stack, DataComponents.FOOD)) return false;
+
         return (stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE)) || stack.is(Items.CAKE);
     }
 

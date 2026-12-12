@@ -22,6 +22,7 @@ import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect;
+import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
 import net.penumbra.tooltiptweaks.config.options.OtherEffectDisplay;
 
@@ -39,10 +40,10 @@ public class StatusEffectTooltips implements TextTooltipProvider {
     @Override
     public void register(ItemStack stack, List<Component> lines) {
         gatherEffects(stack);
-        boolean showEffects = EffectDisplay.canDisplay(style) && configAllows(stack);
+        boolean showEffects = EffectDisplay.canDisplay(style) && configAllows(stack) && TooltipTweaks.displayShows(stack, getEffectComponent(stack));
 
         if (showEffects) addAppliedStatusEffects(stack, lines);
-        if (OtherEffectDisplay.canDisplay(config.otherEffectDisplay)) addRemoveEffectTooltips(stack, lines);
+        if (OtherEffectDisplay.canDisplay(config.otherEffectDisplay) && TooltipTweaks.displayShows(stack, DataComponents.CONSUMABLE)) addRemoveEffectTooltips(stack, lines);
         if (showEffects && OtherEffectDisplay.canDisplay(config.modifierDisplay)) addModifiers(lines);
     }
 

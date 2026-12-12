@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.RepairCostDisplay;
 
 import java.util.List;
@@ -20,7 +21,7 @@ public class RepairCostTooltip implements TextTooltipProvider {
     public void register(ItemStack stack, List<Component> lines) {
         if (canDisplay(stack)) {
             Integer repairCost = stack.get(DataComponents.REPAIR_COST);
-            if (repairCost == null || repairCost < 1) return;
+            if (repairCost < 1) return;
             MutableComponent message = Component.translatable("tooltiptweaks.ui.repair_cost", repairCost);
 
             if (!creative() && repairCost + 1 >= 40) message = Component.translatable("tooltiptweaks.ui.cannot_repair");
@@ -30,13 +31,13 @@ public class RepairCostTooltip implements TextTooltipProvider {
     }
 
     private boolean canDisplay(ItemStack stack) {
-        if (!stack.has(DataComponents.REPAIR_COST) || config.repairCostDisplay == RepairCostDisplay.DISABLED) return false;
+        if (!TooltipTweaks.shows(stack, DataComponents.REPAIR_COST) || config.repairCostDisplay == RepairCostDisplay.DISABLED) return false;
 
         if (config.repairCostDisplay == RepairCostDisplay.ON_RELEVANT_MENUS) {
             return minecraft.screen instanceof AnvilScreen || minecraft.screen instanceof GrindstoneScreen || minecraft.screen instanceof SmithingScreen;
         }
 
-        return config.repairCostDisplay == RepairCostDisplay.ENABLED;
+        return true;
     }
 
     private int getRepairCostTextColor(int repairCost) {
