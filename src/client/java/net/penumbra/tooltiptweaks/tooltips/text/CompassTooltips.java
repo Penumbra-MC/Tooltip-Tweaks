@@ -10,6 +10,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.stats.StatFormatter;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class CompassTooltips implements TextTooltipProvider {
+
+    private static final StatFormatter DISTANCE = meters -> {
+        double kilometers = meters / 1000.0;
+        return kilometers >= 1 ? Math.round(kilometers) + " km" : meters + " m";
+    };
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
@@ -78,7 +84,7 @@ public class CompassTooltips implements TextTooltipProvider {
                 }
 
                 if (config.displayCompassDistance) {
-                    MutableComponent approximate = tooltip("distance.value", distanceBetweenPoints(myPosition, targetPos)).withStyle(valueColor);
+                    MutableComponent approximate = Component.literal(DISTANCE.format(distanceBetweenPoints(myPosition, targetPos))).withStyle(valueColor);
                     MutableComponent unknown = tooltip("distance.unknown").withStyle(valueColor);
                     MutableComponent component = tooltip("distance", isSameDimension(player, targetDimension) ? approximate : unknown);
 
@@ -93,7 +99,7 @@ public class CompassTooltips implements TextTooltipProvider {
                 }
 
             } else {
-                lines.add(tooltip("unshifted").withStyle(headerColor));
+                lines.add(Component.translatable("tooltiptweaks.ui.unshifted").withStyle(headerColor));
             }
         });
     }

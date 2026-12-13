@@ -5,8 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
+import net.penumbra.tooltiptweaks.tooltips.text.ContainerTooltips;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,8 +18,8 @@ import java.util.function.Consumer;
 public abstract class ItemContainerContentsMixin {
 
     @Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true)
-    private void TooltipTweaks$appendToolTip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter, CallbackInfo info) {
-        if (TooltipTweaksConfig.getInstance().containerStyle != ContainerStyle.VANILLA) {
+    private void TooltipTweaks$appendToolTip(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter getter, CallbackInfo info) {
+        if (!ContainerTooltips.currentStyle().equals(ContainerStyle.VANILLA) || !ContainerTooltips.showsContents()) {
             info.cancel();
         }
     }

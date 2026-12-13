@@ -10,6 +10,7 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import dev.isxander.yacl3.config.v2.api.ConfigField;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.penumbra.tooltiptweaks.config.options.*;
 
 import java.util.Arrays;
 import java.util.function.Function;
@@ -42,12 +43,13 @@ public class TooltipModMenu implements ModMenuApi {
         Option<?> displayMoonPhase = booleanOption("moon_phase", "displayMoonPhase");
 
         Option<?> containerDisplayStyle = enumOption("container_display_style", "containerStyle");
-        Option<?> containerMaximumListLength = integerOption("container_entries", "containerEntries", 1, 27);
+        Option<?> containerMaximumListLength = integerOption("container_entries", "containerEntries", 1, 27, ContainerStyle.LIST_PER_ITEM, ContainerStyle.LIST_PER_STACK);
+        Option<?> containerShiftBehavior = enumOption("container_shift_behavior", "containerShiftBehavior", ContainerShiftBehavior.HIDE_UNTIL_SHIFT, ContainerShiftBehavior.INVENTORY_ON_SHIFT, ContainerStyle.INVENTORY);
         Option<?> displayMaps = booleanOption("display_maps", "displayMaps");
 
         Option<?> durabilityDisplayStyle = enumOption("durability_display_style", "durabilityStyle");
         Option<?> durabilityTextColor = enumOption("durability_text_color", "durabilityTextColor");
-        Option<?> durabilityDigitCount = integerOption("percentage_digits", "percentageDigits", 0, 4);
+        Option<?> durabilityDigitCount = integerOption("percentage_digits", "percentageDigits", 0, 4, DurabilityStyle.PERCENTAGE);
         Option<?> durabilityDisplayUsesLeft = booleanOption("display_uses_left", "displayUsesLeft");
 
         Option<?> displayCompassCoordinates = booleanOption("display_compass_coordinates", "displayCompassCoordinates");
@@ -59,7 +61,7 @@ public class TooltipModMenu implements ModMenuApi {
         Option<?> displayInstrumentType = enumOption("display_instrument", "instrumentDisplay");
         Option<?> displayPaintings = booleanOption("display_paintings", "displayPaintings");
 
-        Option<?> displayRepairCost = enumOption("display_repair_cost", "repairCostDisplay");
+        Option<?> displayRepairCost = enumOption("display_repair_cost", "repairCostDisplay", RepairCostDisplay.ON_RELEVANT_MENUS);
         Option<?> displayDamageResistance = booleanOption("display_damage_resistance", "displayDamageResistance");
         Option<?> updateCrossbowTooltips = enumOption("update_crossbow_tooltips", "crossbowDisplay");
         Option<?> updateEnchantmentTooltips = booleanOption("update_enchantment_tooltips", "updateEnchantmentTooltips");
@@ -98,6 +100,7 @@ public class TooltipModMenu implements ModMenuApi {
                         .option(displayCompassInfoOnShift)
                         .option(containerDisplayStyle)
                         .option(containerMaximumListLength)
+                        .option(containerShiftBehavior)
                         .option(displayMaps)
 
                         .build())
@@ -115,7 +118,7 @@ public class TooltipModMenu implements ModMenuApi {
 
     private static ConfigCategory consumablesCategory() {
         Option<?> nourishmentStyle = enumOption("nourishment_style", "nourishmentStyle");
-        Option<?> nourishmentIconLocation = enumOption("nourishment_icon_location", "nourishmentIconLocation");
+        Option<?> nourishmentIconLocation = enumOption("nourishment_icon_location", "nourishmentIconLocation", NourishmentStyle.ICONS);
         Option<?> nourishmentDisplay = enumOption("nourishment_display", "nourishmentDisplay");
         Option<?> foodEffectDisplay = enumOption("food_effect_display", "foodEffectDisplay");
         Option<?> stewEffectDisplay = enumOption("stew_effect_display", "stewEffectDisplay");
@@ -151,13 +154,13 @@ public class TooltipModMenu implements ModMenuApi {
         return create(name, field(fieldName), TickBoxControllerBuilder::create);
     }
 
-    private static <E extends Enum<E>> Option<E> enumOption(String name, String fieldName) {
+    private static <E extends Enum<E>> Option<E> enumOption(String name, String fieldName, TranslatableEnum... references) {
         ConfigField<E> field = field(fieldName);
-        return create(name, field, option -> EnumControllerBuilder.create(option).enumClass(field.access().typeClass()));
+        return create(name, field, option -> EnumControllerBuilder.create(option).enumClass(field.access().typeClass()), references);
     }
 
-    private static Option<Integer> integerOption(String name, String fieldName, int min, int max) {
-        return create(name, field(fieldName), option -> IntegerSliderControllerBuilder.create(option).range(min, max).step(1));
+    private static Option<Integer> integerOption(String name, String fieldName, int min, int max, TranslatableEnum... references) {
+        return create(name, field(fieldName), option -> IntegerSliderControllerBuilder.create(option).range(min, max).step(1), references);
     }
 
     @SuppressWarnings("unchecked")
@@ -168,12 +171,14 @@ public class TooltipModMenu implements ModMenuApi {
                 .orElseThrow(() -> new IllegalStateException("No config field " + fieldName));
     }
 
-    private static <T> Option<T> create(String name, ConfigField<T> field, Function<Option<T>, ControllerBuilder<T>> controller) {
+    private static <T> Option<T> create(String name, ConfigField<T> field, Function<Option<T>, ControllerBuilder<T>> controller, TranslatableEnum... references) {
+        Object[] referenceNames = Arrays.stream(references).map(TranslatableEnum::getDisplayName).toArray();
+
         return Option.<T>createBuilder()
                 .name(Component.translatable("tooltiptweaks.option." + name))
                 .binding(field.defaultAccess().get(), () -> field.access().get(), value -> field.access().set(value))
                 .description(OptionDescription.createBuilder()
-                        .text(Component.translatable("tooltiptweaks.option." + name + ".desc"))
+                        .text(Component.translatable("tooltiptweaks.option." + name + ".desc", referenceNames))
                         .webpImage(id("textures/gui/previews/" + name + ".webp"))
                         .build())
                 .controller(controller)

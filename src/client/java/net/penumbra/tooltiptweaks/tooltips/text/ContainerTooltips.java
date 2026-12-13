@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
+import net.penumbra.tooltiptweaks.config.options.ContainerShiftBehavior;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
 
 import java.util.ArrayList;
@@ -17,14 +18,24 @@ public class ContainerTooltips implements TextTooltipProvider {
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
-        ContainerStyle display = config.containerStyle;
-
         if (TooltipTweaks.shows(stack, DataComponents.CONTAINER)) {
-            switch (display) {
-                case LIST_PER_ITEM -> addPerItemTooltips(stack, lines);
-                case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
+            if (showsContents()) {
+                switch (currentStyle()) {
+                    case LIST_PER_ITEM -> addPerItemTooltips(stack, lines);
+                    case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
+                }
+            } else if (!containerItems(stack).isEmpty()) {
+                lines.add(Component.translatable("tooltiptweaks.ui.unshifted").withStyle(ChatFormatting.GRAY));
             }
         }
+    }
+
+    public static boolean showsContents() {
+        return !config.containerShiftBehavior.equals(ContainerShiftBehavior.HIDE_UNTIL_SHIFT) || minecraft.hasShiftDown();
+    }
+
+    public static ContainerStyle currentStyle() {
+        return config.containerShiftBehavior.equals(ContainerShiftBehavior.INVENTORY_ON_SHIFT) && minecraft.hasShiftDown() ? ContainerStyle.INVENTORY : config.containerStyle;
     }
 
     private void addPerItemTooltips(ItemStack stack, List<Component> lines) {

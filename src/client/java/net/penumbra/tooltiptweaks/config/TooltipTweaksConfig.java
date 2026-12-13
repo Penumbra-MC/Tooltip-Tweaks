@@ -45,6 +45,7 @@ public class TooltipTweaksConfig {
     @SerialEntry public int percentageDigits = 0;
 
     @SerialEntry public ClockTimeDisplay clockTimeDisplay = ClockTimeDisplay.TWELVE_HOUR;
+    @SerialEntry public ContainerShiftBehavior containerShiftBehavior = ContainerShiftBehavior.DISABLED;
     @SerialEntry public ContainerStyle containerStyle = ContainerStyle.INVENTORY;
     @SerialEntry public CrossbowDisplay crossbowDisplay = CrossbowDisplay.WHITE_ITEM_TEXT;
     @SerialEntry public DurabilityStyle durabilityStyle = DurabilityStyle.PERCENTAGE;

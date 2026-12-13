@@ -9,8 +9,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
-import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
+import net.penumbra.tooltiptweaks.tooltips.text.ContainerTooltips;
 
 import java.util.List;
 
@@ -28,7 +28,7 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public boolean canDisplay(ItemStack stack) {
-        return TooltipTweaksConfig.getInstance().containerStyle.equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER);
+        return ContainerTooltips.currentStyle().equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER) && ContainerTooltips.showsContents();
     }
 
     private boolean isEmpty() {
