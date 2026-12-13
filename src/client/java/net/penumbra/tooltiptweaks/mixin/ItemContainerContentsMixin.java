@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 public abstract class ItemContainerContentsMixin {
 
     @Inject(method = "addToTooltip", at = @At("HEAD"), cancellable = true)
-    private void TooltipTweaks$appendToolTip(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter getter, CallbackInfo info) {
+    private void TooltipTweaks$hideVanillaContents(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter getter, CallbackInfo info) {
         if (!ContainerTooltips.currentStyle().equals(ContainerStyle.VANILLA) || !ContainerTooltips.showsContents()) {
             info.cancel();
         }

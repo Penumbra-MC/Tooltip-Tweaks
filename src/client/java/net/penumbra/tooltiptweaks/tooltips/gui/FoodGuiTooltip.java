@@ -81,28 +81,27 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
         int xOffset = isBeside ? font.width(stack.getHoverName()) + 2 : 0;
         int yOffset = isBeside ? -12 : 0;
 
-        int rx = x + xOffset;
-        int ry = y + yOffset;
-
         for (int index = 0; index < MAX_ICONS; index++) {
+            int iconX = x + xOffset + index * 8;
+            int iconY = y + yOffset;
 
-            if (index * 2 + 1 < getNutrition()) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_FULL_TEXTURE, rx + index * 8, ry, 9, 9);
-            }
-
-            if (index * 2 + 1 == getNutrition()) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_HALF_TEXTURE, rx + index * 8, ry, 9, 9);
-            }
+            extractIcon(graphics, FOOD_FULL_TEXTURE, FOOD_HALF_TEXTURE, getNutrition(), index, iconX, iconY);
 
             if (displayIs(NUTRITION_AND_SATURATION)) {
-                if (index * 2 + 1 < getSaturation()) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SATURATION_FULL_TEXTURE, rx + index * 8, ry, 9, 9);
-                }
-
-                if (index * 2 + 1 == getSaturation()) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SATURATION_HALF_TEXTURE, rx + index * 8, ry, 9, 9);
-                }
+                extractIcon(graphics, SATURATION_FULL_TEXTURE, SATURATION_HALF_TEXTURE, getSaturation(), index, iconX, iconY);
             }
+        }
+    }
+
+    private static void extractIcon(GuiGraphicsExtractor graphics, Identifier fullTexture, Identifier halfTexture, int points, int index, int x, int y) {
+        int halfPoint = index * 2 + 1;
+
+        if (points > halfPoint) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fullTexture, x, y, 9, 9);
+        }
+
+        if (points == halfPoint) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, halfTexture, x, y, 9, 9);
         }
     }
 

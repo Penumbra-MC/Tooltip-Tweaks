@@ -32,15 +32,9 @@ public class TooltipTweaks implements ClientModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    public static boolean creative() {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-
-        if (player == null) {
-            return false;
-        } else {
-            return player.hasInfiniteMaterials();
-        }
+    public static boolean isCreative() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && player.hasInfiniteMaterials();
     }
 
     public static boolean shows(ItemStack stack, DataComponentType<?> component) {

@@ -2,7 +2,7 @@ package net.penumbra.tooltiptweaks.config.options;
 
 import net.minecraft.ChatFormatting;
 
-import static net.penumbra.tooltiptweaks.TooltipTweaks.creative;
+import static net.penumbra.tooltiptweaks.TooltipTweaks.isCreative;
 
 public enum OtherEffectDisplay implements TranslatableEnum {
     ENABLED(ChatFormatting.GREEN),
@@ -20,9 +20,9 @@ public enum OtherEffectDisplay implements TranslatableEnum {
         return formatting;
     }
 
-    public static boolean canDisplay(OtherEffectDisplay style) {
-        if (style == DISABLED) return false;
-        if (style == CREATIVE_ONLY) return creative();
+    public boolean canDisplay() {
+        if (this == DISABLED) return false;
+        if (this == CREATIVE_ONLY) return isCreative();
         return true;
     }
 }

@@ -1,6 +1,7 @@
 package net.penumbra.tooltiptweaks.tooltips.text;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
@@ -39,11 +40,11 @@ public class NutritionTooltips implements TextTooltipProvider {
     }
 
     private void addNutrition(List<Component> lines, int nutrition) {
-        lines.add(Component.literal(" ").append(Component.translatable("tooltiptweaks.ui.nutrition", nutrition).withStyle(NUTRITION_COLOR)));
+        lines.add(CommonComponents.space().append(Component.translatable("tooltiptweaks.ui.nutrition", nutrition).withStyle(NUTRITION_COLOR)));
     }
 
     private void addSaturation(List<Component> lines, float saturation) {
         String formattedSaturation = new DecimalFormat("#.#", TooltipTweaks.DECIMAL_FORMAT_SYMBOLS).format(saturation);
-        lines.add(Component.literal(" ").append(Component.translatable("tooltiptweaks.ui.saturation", formattedSaturation).withStyle(NUTRITION_COLOR)));
+        lines.add(CommonComponents.space().append(Component.translatable("tooltiptweaks.ui.saturation", formattedSaturation).withStyle(NUTRITION_COLOR)));
     }
 }

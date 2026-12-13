@@ -115,7 +115,7 @@ public abstract class ItemStackMixin {
                     shift = At.Shift.AFTER
             )
     )
-    private void TooltipTweaks$appendBeforeHoverText(Item.TooltipContext context, Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> info, @Local List<Component> lines) {
+    private void TooltipTweaks$appendBeforeHoverText(Item.TooltipContext context, @Nullable Player player, TooltipFlag flag,CallbackInfoReturnable<List<Component>> info, @Local List<Component> lines) {
         ItemStack stack = (ItemStack) (Object) this;
         TooltipTweaks.appendBeforeHoverText(stack, lines);
     }
@@ -138,9 +138,11 @@ public abstract class ItemStackMixin {
     private boolean TooltipTweaks$showsTrimOrEnchantments(TooltipDisplay display) {
         ItemStack stack = (ItemStack) (Object) this;
 
-        if (display.shows(DataComponents.TRIM) && stack.has(DataComponents.TRIM)) return true;
-        if (display.shows(DataComponents.ENCHANTMENTS) && stack.isEnchanted()) return true;
-        return display.shows(DataComponents.STORED_ENCHANTMENTS) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+        boolean showsTrim = display.shows(DataComponents.TRIM) && stack.has(DataComponents.TRIM);
+        boolean showsEnchantments = display.shows(DataComponents.ENCHANTMENTS) && stack.isEnchanted();
+        boolean showsStoredEnchantments = display.shows(DataComponents.STORED_ENCHANTMENTS) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
+
+        return showsTrim || showsEnchantments || showsStoredEnchantments;
     }
 
     @ModifyExpressionValue(method = "addDetailsToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamaged()Z"))
@@ -209,7 +211,8 @@ public abstract class ItemStackMixin {
 
             for (ConsumeEffect effect : effects) {
                 if (effect instanceof ApplyStatusEffectsConsumeEffect) {
-                    return stack.has(DataComponents.FOOD) ? !TooltipTweaksConfig.getInstance().foodEffectDisplay.equals(EffectDisplay.DISABLED) : TooltipTweaksConfig.getInstance().updatePotionTooltips;
+                    TooltipTweaksConfig config = TooltipTweaksConfig.getInstance();
+                    return stack.has(DataComponents.FOOD) ? !config.foodEffectDisplay.equals(EffectDisplay.DISABLED) : config.updatePotionTooltips;
                 }
             }
         }

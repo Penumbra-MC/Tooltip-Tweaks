@@ -54,7 +54,9 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         if (!isEmpty()) {
             int rows = getRowCount();
+
             Identifier texture = TooltipTweaks.id("textures/gui/container.png");
+            List<ItemStack> items = component.allItemsCopyStream().limit(rows * 9).toList();
 
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, 164, 1, 256, 128);
 
@@ -64,22 +66,14 @@ public class ContainerGuiTooltip implements GuiTooltipProvider {
 
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + 1 + rows * 18, 0, 55, 164, 2, 256, 128);
 
-            int xOffset = 2;
-            int yOffset = -16;
+            for (int i = 0; i < items.size(); i++) {
+                ItemStack stack = items.get(i);
 
-            List<ItemStack> list = component.allItemsCopyStream().limit(rows * 9).toList();
+                int itemX = x + 2 + (i % 9) * 18;
+                int itemY = y + 2 + (i / 9) * 18;
 
-            for (int i = 0; i < list.size(); i++) {
-                ItemStack stack = list.get(i);
-                xOffset += 18;
-
-                if (i % 9 == 0) {
-                    xOffset = 2;
-                    yOffset += 18;
-                }
-
-                graphics.item(stack, x + xOffset, y + yOffset);
-                graphics.itemDecorations(font, stack, x + xOffset, y + yOffset);
+                graphics.item(stack, itemX, itemY);
+                graphics.itemDecorations(font, stack, itemX, itemY);
             }
         }
     }

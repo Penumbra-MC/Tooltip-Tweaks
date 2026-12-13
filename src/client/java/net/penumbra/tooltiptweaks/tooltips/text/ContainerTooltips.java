@@ -14,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.UNSHIFTED_TEXT;
+
 public class ContainerTooltips implements TextTooltipProvider {
 
     @Override
@@ -25,7 +27,7 @@ public class ContainerTooltips implements TextTooltipProvider {
                     case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
                 }
             } else if (!containerItems(stack).isEmpty()) {
-                lines.add(Component.translatable("tooltiptweaks.ui.unshifted").withStyle(ChatFormatting.GRAY));
+                lines.add(UNSHIFTED_TEXT.copy());
             }
         }
     }
@@ -41,7 +43,6 @@ public class ContainerTooltips implements TextTooltipProvider {
     private void addPerItemTooltips(ItemStack stack, List<Component> lines) {
         Map<Component, Integer> itemCounts = new LinkedHashMap<>();
 
-        // Collect container items in itemCounts
         for (ItemStack other : containerItems(stack)) {
             Component item = other.getItemName();
             int count = other.getCount();
@@ -51,7 +52,6 @@ public class ContainerTooltips implements TextTooltipProvider {
 
         List<Component> entries = new ArrayList<>();
 
-        // Add line for each item and count
         for (Map.Entry<Component, Integer> itemCount : itemCounts.entrySet()) {
             entries.add(createEntryLine(itemCount.getKey(), itemCount.getValue()));
         }

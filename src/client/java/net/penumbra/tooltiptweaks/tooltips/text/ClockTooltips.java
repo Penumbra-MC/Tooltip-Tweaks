@@ -5,7 +5,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -39,15 +39,8 @@ public class ClockTooltips implements TextTooltipProvider {
         if (config.displayYearNumber) values.add(yearText);
         if (!config.clockTimeDisplay.equals(ClockTimeDisplay.DISABLED)) values.add(timeText);
 
-        MutableComponent mutable = Component.empty();
-
-        for (int i = 0; i < values.size(); i++) {
-            if (i > 0) mutable.append(", ");
-            mutable.append(values.get(i));
-        }
-
         if (!values.isEmpty()) {
-            lines.add(mutable.withStyle(ChatFormatting.GRAY));
+            lines.add(ComponentUtils.formatList(values, ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR).copy().withStyle(ChatFormatting.GRAY));
         }
 
         if (config.displayMoonPhase) lines.add(phaseText.copy().withStyle(ChatFormatting.GRAY));
@@ -56,7 +49,7 @@ public class ClockTooltips implements TextTooltipProvider {
     private Component getClockText(ClientLevel level) {
         Component value = UNKNOWN_TEXT;
 
-        if (natural(level)) {
+        if (isOverworld(level)) {
             boolean twelveHour = config.clockTimeDisplay == ClockTimeDisplay.TWELVE_HOUR;
             long time = level.getOverworldClockTime();
 
@@ -83,20 +76,20 @@ public class ClockTooltips implements TextTooltipProvider {
         long dayCount = dayCount(level);
         long finalDayCount = (config.displayYearNumber ? dayCount % 365 : dayCount) + 1;
 
-        Component value = !natural(level) ? UNKNOWN_TEXT : Component.literal(String.valueOf(finalDayCount));
+        Component value = !isOverworld(level) ? UNKNOWN_TEXT : Component.literal(String.valueOf(finalDayCount));
         return Component.translatable("tooltiptweaks.ui.clock.day_number", value);
     }
 
     private Component getYearText(ClientLevel level) {
         long dayCount = dayCount(level);
-        Component value = !natural(level) ? UNKNOWN_TEXT : Component.literal(String.valueOf((dayCount / 365) + 1));
+        Component value = !isOverworld(level) ? UNKNOWN_TEXT : Component.literal(String.valueOf((dayCount / 365) + 1));
         return Component.translatable("tooltiptweaks.ui.clock.year_number", value);
     }
 
     private Component getMoonPhaseText(ClientLevel level, Vec3 position) {
         Component value;
 
-        if (natural(level)) {
+        if (isOverworld(level)) {
             MoonPhase phase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, position);
             value = Component.translatable("tooltiptweaks.ui.clock.moon_phase." + phase.getSerializedName());
         } else {
@@ -106,7 +99,7 @@ public class ClockTooltips implements TextTooltipProvider {
         return Component.translatable("tooltiptweaks.ui.clock.moon_phase", value);
     }
 
-    private boolean natural(ClientLevel level) {
-        return level != null && level.dimension().equals(ClientLevel.OVERWORLD);
+    private boolean isOverworld(ClientLevel level) {
+        return level.dimension().equals(ClientLevel.OVERWORLD);
     }
 }

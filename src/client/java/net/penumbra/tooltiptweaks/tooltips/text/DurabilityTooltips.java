@@ -46,17 +46,8 @@ public class DurabilityTooltips implements TextTooltipProvider {
     }
 
     private DecimalFormat getDurabilityDecimalFormat() {
-        StringBuilder string = new StringBuilder("#");
-
-        for (int i = 0; i < config.percentageDigits; i++) {
-            if (i == 0) {
-                string.append(".");
-            }
-
-            string.append("#");
-        }
-
-        return new DecimalFormat(string.toString(), TooltipTweaks.DECIMAL_FORMAT_SYMBOLS);
+        String pattern = config.percentageDigits > 0 ? "#." + "#".repeat(config.percentageDigits) : "#";
+        return new DecimalFormat(pattern, TooltipTweaks.DECIMAL_FORMAT_SYMBOLS);
     }
 
     private int getDurabilityTextColor(ItemStack stack) {

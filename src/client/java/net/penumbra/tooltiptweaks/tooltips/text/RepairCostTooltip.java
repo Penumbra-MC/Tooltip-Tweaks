@@ -11,7 +11,7 @@ import net.penumbra.tooltiptweaks.TooltipTweaks;
 
 import java.util.List;
 
-import static net.penumbra.tooltiptweaks.TooltipTweaks.creative;
+import static net.penumbra.tooltiptweaks.TooltipTweaks.isCreative;
 
 public class RepairCostTooltip implements TextTooltipProvider {
 
@@ -26,7 +26,7 @@ public class RepairCostTooltip implements TextTooltipProvider {
                 Component value = Component.literal(String.valueOf(repairCost)).withColor(color);
                 Component message = Component.translatable("tooltiptweaks.ui.repair_cost", value).withStyle(ChatFormatting.GRAY);
 
-                if (!creative() && repairCost + 1 >= 40) {
+                if (!isCreative() && repairCost + 1 >= 40) {
                     message = Component.translatable("tooltiptweaks.ui.cannot_repair").withColor(color);
                 }
 
@@ -49,9 +49,9 @@ public class RepairCostTooltip implements TextTooltipProvider {
 
     private int getRepairCostTextColor(int repairCost) {
         float max = 36;
-        float damage = Math.min(repairCost, max);
+        float capped = Math.min(repairCost, max);
+        float percentage = (max - capped) / max;
 
-        float f = Math.max(0, (max - damage) / max);
-        return Mth.hsvToRgb(f / 5, 1, 1);
+        return Mth.hsvToRgb(percentage / 5, 1, 1);
     }
 }

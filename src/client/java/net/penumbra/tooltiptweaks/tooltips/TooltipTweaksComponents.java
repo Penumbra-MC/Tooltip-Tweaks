@@ -19,6 +19,8 @@ public class TooltipTweaksComponents {
     public static final Component STATUS_EFFECTS_HEADER = Component.translatable("tooltiptweaks.ui.status_effects").withStyle(ChatFormatting.GRAY);
     public static final Component MODIFIERS_HEADER = Component.translatable("tooltiptweaks.ui.modifiers").withStyle(ChatFormatting.GRAY);
 
+    public static final Component UNSHIFTED_TEXT = Component.translatable("tooltiptweaks.ui.unshifted").withStyle(ChatFormatting.GRAY);
+
     public static final List<Component> HEADER_TEXTS = List.of(WHEN_CONSUMED_HEADER, WHEN_FULLY_CONSUMED_HEADER, STATUS_EFFECTS_HEADER, MODIFIERS_HEADER);
 
     public static void tryAddSpace(List<Component> lines) {

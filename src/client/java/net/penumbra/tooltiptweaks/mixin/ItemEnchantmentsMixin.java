@@ -28,10 +28,10 @@ public abstract class ItemEnchantmentsMixin {
 
     @Final
     @Shadow
-    Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
+    private Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
 
     @Inject(method = "addToTooltip", at = @At("HEAD"))
-    public void TooltipTweaks$addEnchantmentsHeader(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter getter, CallbackInfo info) {
+    private void TooltipTweaks$addEnchantmentsHeader(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter getter, CallbackInfo info) {
         if (TooltipTweaksConfig.getInstance().updateEnchantmentTooltips && !enchantments.isEmpty()) {
             consumer.accept(Component.translatable("tooltiptweaks.ui.enchantments").withStyle(ChatFormatting.GRAY));
         }
@@ -44,8 +44,8 @@ public abstract class ItemEnchantmentsMixin {
                     target = "Lnet/minecraft/world/item/enchantment/Enchantment;getFullname(Lnet/minecraft/core/Holder;I)Lnet/minecraft/network/chat/Component;"
             )
     )
-    private Component TooltipTweaks$modifyEnchantmentNameColor(Holder<Enchantment> holder, int i, Operation<Component> original) {
-        Component component = original.call(holder, i);
+    private Component TooltipTweaks$modifyEnchantmentNameColor(Holder<Enchantment> holder, int level, Operation<Component> original) {
+        Component component = original.call(holder, level);
 
         if (TooltipTweaksConfig.getInstance().updateEnchantmentTooltips) {
             TextColor color = component.getStyle().getColor();

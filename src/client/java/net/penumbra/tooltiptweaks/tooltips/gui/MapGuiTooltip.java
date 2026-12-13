@@ -14,7 +14,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class MapGuiTooltip implements GuiTooltipProvider {
 
@@ -53,18 +53,20 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-        if (getMapItemSavedData() == null) return;
+        MapItemSavedData data = getMapItemSavedData();
+
+        if (data == null) return;
 
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/cartography_table/map"), x, y, 66, 66);
-        extractMap(graphics, mapId, getMapItemSavedData(), x + 4, y + 4, 0.45F);
+        extractMap(graphics, data, x + 4, y + 4, 0.45F);
     }
 
-    private void extractMap(GuiGraphicsExtractor guiGraphics, MapId mapId, MapItemSavedData mapItemSavedData, int i, int j, float f) {
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(i, j);
-        guiGraphics.pose().scale(f, f);
-        Minecraft.getInstance().getMapRenderer().extractRenderState(mapId, mapItemSavedData, mapRenderState);
-        guiGraphics.map(mapRenderState);
-        guiGraphics.pose().popMatrix();
+    private void extractMap(GuiGraphicsExtractor graphics, MapItemSavedData data, int x, int y, float scale) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        Minecraft.getInstance().getMapRenderer().extractRenderState(mapId, data, mapRenderState);
+        graphics.map(mapRenderState);
+        graphics.pose().popMatrix();
     }
 }
