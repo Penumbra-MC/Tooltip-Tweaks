@@ -2,6 +2,7 @@ package net.penumbra.tooltiptweaks.tooltips.gui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -14,20 +15,15 @@ import net.penumbra.tooltiptweaks.tooltips.text.ContainerTooltips;
 
 import java.util.List;
 
-public class ContainerGuiTooltip implements GuiTooltipProvider {
+public class ContainerTooltipComponent implements ClientTooltipComponent {
 
-    private ItemContainerContents component;
+    private final ItemContainerContents component;
 
-    @Override
-    public GuiTooltipProvider withStack(ItemStack stack) {
-        ContainerGuiTooltip tooltip = new ContainerGuiTooltip();
-        tooltip.component = stack.get(DataComponents.CONTAINER);
-
-        return tooltip;
+    public ContainerTooltipComponent(ItemStack stack) {
+        this.component = stack.get(DataComponents.CONTAINER);
     }
 
-    @Override
-    public boolean canDisplay(ItemStack stack) {
+    public static boolean canDisplay(ItemStack stack) {
         return ContainerTooltips.currentStyle().equals(ContainerStyle.INVENTORY) && TooltipTweaks.shows(stack, DataComponents.CONTAINER) && ContainerTooltips.showsContents();
     }
 

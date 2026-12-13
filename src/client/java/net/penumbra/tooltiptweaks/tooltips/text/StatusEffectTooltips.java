@@ -25,6 +25,7 @@ import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect;
+import net.penumbra.api.client.tooltip.TooltipLines;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.EffectDisplay;
 
@@ -149,7 +150,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
         if (notPotionNoEffects || isWaterBottle) return;
 
         if (isPotion && statusEffects.isEmpty()) {
-            addStatusEffectHeader(lines);
+            TooltipLines.addHeader(lines, STATUS_EFFECTS_HEADER);
             lines.add(CommonComponents.space().append(Component.translatable("effect.none").withStyle(ChatFormatting.DARK_GRAY)));
 
             return;
@@ -158,7 +159,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
         ClientLevel level = minecraft.level;
 
         if (level != null) {
-            addStatusEffectHeader(lines);
+            TooltipLines.addHeader(lines, STATUS_EFFECTS_HEADER);
 
             statusEffects.forEach((instance) -> {
                 MutableComponent text = PotionContents.getPotionDescription(instance.getEffect(), instance.getAmplifier());
@@ -179,13 +180,13 @@ public class StatusEffectTooltips implements TextTooltipProvider {
             component.onConsumeEffects().forEach((effect) -> {
                 if (effect instanceof RemoveStatusEffectsConsumeEffect(HolderSet<MobEffect> effects)) {
                     effects.forEach((entry) -> {
-                        addStatusEffectHeader(lines);
+                        TooltipLines.addHeader(lines, STATUS_EFFECTS_HEADER);
                         lines.add(CommonComponents.space().append(Component.translatable("tooltiptweaks.ui.removes_prefix", Component.translatable(entry.value().getDescriptionId())).withStyle(NEUTRAL_STATUS_EFFECT_COLOR)));
                     });
                 }
 
                 if (effect instanceof ClearAllStatusEffectsConsumeEffect) {
-                    addStatusEffectHeader(lines);
+                    TooltipLines.addHeader(lines, STATUS_EFFECTS_HEADER);
                     lines.add(CommonComponents.space().append(Component.translatable("tooltiptweaks.ui.removes_all_effects").withStyle(NEUTRAL_STATUS_EFFECT_COLOR)));
                 }
             });
@@ -202,7 +203,7 @@ public class StatusEffectTooltips implements TextTooltipProvider {
             );
 
             if (!modifiers.isEmpty()) {
-                addModifiersHeader(lines);
+                TooltipLines.addHeader(lines, MODIFIERS_HEADER);
                 modifiers.forEach((pair) -> ItemAttributeModifiers.Display.attributeModifiers().apply(lines::add, null, pair.getFirst(), pair.getSecond()));
             }
         }

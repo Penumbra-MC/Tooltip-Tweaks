@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.penumbra.api.client.tooltip.TooltipLines;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.NourishmentDisplay;
 import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
@@ -22,7 +23,7 @@ public class NutritionTooltips implements TextTooltipProvider {
         if (config.nourishmentStyle != NourishmentStyle.TEXT || !TooltipTweaks.displayShows(stack, DataComponents.FOOD)) return;
 
         if (stack.is(Items.CAKE) && config.nourishmentDisplay != NourishmentDisplay.DISABLED) {
-            addConsumedHeader(lines, true);
+            TooltipLines.addHeader(lines, WHEN_FULLY_CONSUMED_HEADER, WHEN_CONSUMED_HEADER);
             addNutrition(lines, CAKE_FOOD.nutrition());
             if (config.nourishmentDisplay == NourishmentDisplay.NUTRITION_AND_SATURATION) addSaturation(lines, CAKE_FOOD.saturation());
         }
@@ -31,7 +32,7 @@ public class NutritionTooltips implements TextTooltipProvider {
             FoodProperties food = stack.get(DataComponents.FOOD);
 
             if (config.nourishmentDisplay != NourishmentDisplay.DISABLED) {
-                addConsumedHeader(lines, false);
+                TooltipLines.addHeader(lines, WHEN_CONSUMED_HEADER, WHEN_FULLY_CONSUMED_HEADER);
                 addNutrition(lines, food.nutrition());
             }
 

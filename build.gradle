@@ -20,6 +20,13 @@ repositories {
 		name = 'Xander Maven'
 		url = 'https://maven.isxander.dev/releases'
 	}
+	maven {
+		name = 'JitPack'
+		url = 'https://jitpack.io'
+		content {
+			includeGroup 'com.github.Penumbra-MC'
+		}
+	}
 }
 
 def dateFormat = new Date().format("yy.MM.dd")
@@ -65,6 +72,9 @@ dependencies {
 
 	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 	implementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+
+	implementation "com.github.Penumbra-MC:Penumbra-API:${project.penumbra_api_version}"
+	include "com.github.Penumbra-MC:Penumbra-API:${project.penumbra_api_version}"
 }
 
 processResources {

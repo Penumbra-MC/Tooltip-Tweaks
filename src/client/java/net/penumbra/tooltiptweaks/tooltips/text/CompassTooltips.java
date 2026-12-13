@@ -1,6 +1,5 @@
 package net.penumbra.tooltiptweaks.tooltips.text;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -17,12 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.Level;
+import net.penumbra.api.client.tooltip.TooltipColors;
+import net.penumbra.api.client.tooltip.TooltipLines;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 
 import java.util.List;
 import java.util.Optional;
-
-import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.UNSHIFTED_TEXT;
 
 public class CompassTooltips implements TextTooltipProvider {
 
@@ -35,6 +34,7 @@ public class CompassTooltips implements TextTooltipProvider {
     public void register(ItemStack stack, List<Component> lines) {
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
+
         if (level == null || player == null) return;
 
         Optional<GlobalPos> target = Optional.empty();
@@ -58,49 +58,43 @@ public class CompassTooltips implements TextTooltipProvider {
             }
         }
 
-        if (target.isEmpty()) return;
+        if (target.isPresent()) {
+            GlobalPos global = target.get();
+            Component locationHeader = header;
 
-        GlobalPos global = target.get();
-        ChatFormatting headerColor = ChatFormatting.GRAY;
-        ChatFormatting infoColor = ChatFormatting.DARK_GRAY;
-        ChatFormatting valueColor = ChatFormatting.BLUE;
+            TooltipLines.addOnShift(lines, config.displayCompassInfoOnShift, info -> addLocationInfo(info, player, locationHeader, global));
+        }
+    }
 
-        if (!config.displayCompassInfoOnShift || minecraft.hasShiftDown()) {
-            BlockPos myPosition = player.blockPosition();
+    private void addLocationInfo(List<Component> lines, LocalPlayer player, Component header, GlobalPos global) {
+        BlockPos myPosition = player.blockPosition();
 
-            BlockPos targetPos = global.pos();
-            ResourceKey<Level> targetDimension = global.dimension();
+        BlockPos targetPos = global.pos();
+        ResourceKey<Level> targetDimension = global.dimension();
 
-            if (!lines.contains(CommonComponents.EMPTY)) {
-                lines.add(CommonComponents.EMPTY);
-            }
+        TooltipLines.addHeader(lines, header);
 
-            lines.add(header.copy().withStyle(headerColor));
+        if (config.displayCompassCoordinates) {
+            MutableComponent position = tooltip("position.coordinates", targetPos.getX(), targetPos.getY(), targetPos.getZ()).withStyle(TooltipColors.VALUE);
+            MutableComponent unknown = tooltip("position.unknown").withStyle(TooltipColors.VALUE);
+            MutableComponent component = tooltip("position", isSameDimension(player, targetDimension) ? position : unknown);
 
-            if (config.displayCompassCoordinates) {
-                MutableComponent position = tooltip("position.coordinates", targetPos.getX(), targetPos.getY(), targetPos.getZ()).withStyle(valueColor);
-                MutableComponent unknown = tooltip("position.unknown").withStyle(valueColor);
-                MutableComponent component = tooltip("position", isSameDimension(player, targetDimension) ? position : unknown);
+            lines.add(CommonComponents.space().append(component.withStyle(TooltipColors.INFO)));
+        }
 
-                lines.add(CommonComponents.space().append(component.withStyle(infoColor)));
-            }
+        if (config.displayCompassDistance) {
+            MutableComponent approximate = Component.literal(DISTANCE.format(distanceBetweenPoints(myPosition, targetPos))).withStyle(TooltipColors.VALUE);
+            MutableComponent unknown = tooltip("distance.unknown").withStyle(TooltipColors.VALUE);
+            MutableComponent component = tooltip("distance", isSameDimension(player, targetDimension) ? approximate : unknown);
 
-            if (config.displayCompassDistance) {
-                MutableComponent approximate = Component.literal(DISTANCE.format(distanceBetweenPoints(myPosition, targetPos))).withStyle(valueColor);
-                MutableComponent unknown = tooltip("distance.unknown").withStyle(valueColor);
-                MutableComponent component = tooltip("distance", isSameDimension(player, targetDimension) ? approximate : unknown);
+            lines.add(CommonComponents.space().append(component.withStyle(TooltipColors.INFO)));
+        }
 
-                lines.add(CommonComponents.space().append(component.withStyle(infoColor)));
-            }
+        if (config.displayCompassDimension) {
+            MutableComponent dimension = Component.translatable(Util.makeDescriptionId("dimension", targetDimension.identifier())).withStyle(TooltipColors.VALUE);
+            MutableComponent component = tooltip("dimension", dimension);
 
-            if (config.displayCompassDimension) {
-                MutableComponent dimension = Component.translatable(Util.makeDescriptionId("dimension", targetDimension.identifier())).withStyle(valueColor);
-                MutableComponent component = tooltip("dimension", dimension);
-
-                lines.add(CommonComponents.space().append(component.withStyle(infoColor)));
-            }
-        } else {
-            lines.add(UNSHIFTED_TEXT.copy());
+            lines.add(CommonComponents.space().append(component.withStyle(TooltipColors.INFO)));
         }
     }
 

@@ -3,6 +3,7 @@ package net.penumbra.tooltiptweaks.tooltips.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.MapRenderState;
@@ -16,28 +17,17 @@ import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 import org.jspecify.annotations.Nullable;
 
-public class MapGuiTooltip implements GuiTooltipProvider {
+public class MapTooltipComponent implements ClientTooltipComponent {
 
     private final MapRenderState mapRenderState = new MapRenderState();
 
-    private MapId mapId;
+    private final MapId mapId;
 
-    @Nullable
-    private MapItemSavedData getMapItemSavedData() {
-        ClientLevel level = Minecraft.getInstance().level;
-        return level != null ? MapItem.getSavedData(mapId, level) : null;
+    public MapTooltipComponent(ItemStack stack) {
+        this.mapId = stack.get(DataComponents.MAP_ID);
     }
 
-    @Override
-    public GuiTooltipProvider withStack(ItemStack stack) {
-        MapGuiTooltip tooltip = new MapGuiTooltip();
-        tooltip.mapId = stack.get(DataComponents.MAP_ID);
-
-        return tooltip;
-    }
-
-    @Override
-    public boolean canDisplay(ItemStack stack) {
+    public static boolean canDisplay(ItemStack stack) {
         return TooltipTweaks.shows(stack, DataComponents.MAP_ID) && TooltipTweaksConfig.getInstance().displayMaps;
     }
 
@@ -59,6 +49,12 @@ public class MapGuiTooltip implements GuiTooltipProvider {
 
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/cartography_table/map"), x, y, 66, 66);
         extractMap(graphics, data, x + 4, y + 4, 0.45F);
+    }
+
+    @Nullable
+    private MapItemSavedData getMapItemSavedData() {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level != null ? MapItem.getSavedData(mapId, level) : null;
     }
 
     private void extractMap(GuiGraphicsExtractor graphics, MapItemSavedData data, int x, int y, float scale) {

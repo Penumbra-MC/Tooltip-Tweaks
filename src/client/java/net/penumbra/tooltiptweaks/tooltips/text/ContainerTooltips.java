@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+import net.penumbra.api.client.tooltip.TooltipLines;
 import net.penumbra.tooltiptweaks.TooltipTweaks;
 import net.penumbra.tooltiptweaks.config.options.ContainerShiftBehavior;
 import net.penumbra.tooltiptweaks.config.options.ContainerStyle;
@@ -14,30 +15,33 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.UNSHIFTED_TEXT;
-
 public class ContainerTooltips implements TextTooltipProvider {
 
     @Override
     public void register(ItemStack stack, List<Component> lines) {
-        if (TooltipTweaks.shows(stack, DataComponents.CONTAINER)) {
-            if (showsContents()) {
-                switch (currentStyle()) {
-                    case LIST_PER_ITEM -> addPerItemTooltips(stack, lines);
-                    case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
-                }
-            } else if (!containerItems(stack).isEmpty()) {
-                lines.add(UNSHIFTED_TEXT.copy());
-            }
+        if (TooltipTweaks.shows(stack, DataComponents.CONTAINER) && hasContents(stack)) {
+            boolean shiftOnly = config.containerShiftBehavior.equals(ContainerShiftBehavior.HIDE_UNTIL_SHIFT);
+            TooltipLines.addOnShift(lines, shiftOnly, info -> addContentLines(stack, info));
         }
     }
 
     public static boolean showsContents() {
-        return !config.containerShiftBehavior.equals(ContainerShiftBehavior.HIDE_UNTIL_SHIFT) || minecraft.hasShiftDown();
+        return !config.containerShiftBehavior.equals(ContainerShiftBehavior.HIDE_UNTIL_SHIFT) || TooltipLines.isShiftDown();
     }
 
     public static ContainerStyle currentStyle() {
-        return config.containerShiftBehavior.equals(ContainerShiftBehavior.INVENTORY_ON_SHIFT) && minecraft.hasShiftDown() ? ContainerStyle.INVENTORY : config.containerStyle;
+        return config.containerShiftBehavior.equals(ContainerShiftBehavior.INVENTORY_ON_SHIFT) && TooltipLines.isShiftDown() ? ContainerStyle.INVENTORY : config.containerStyle;
+    }
+
+    public static boolean replacesVanillaContents() {
+        return !currentStyle().equals(ContainerStyle.VANILLA) || !showsContents();
+    }
+
+    private void addContentLines(ItemStack stack, List<Component> lines) {
+        switch (currentStyle()) {
+            case LIST_PER_ITEM -> addPerItemTooltips(stack, lines);
+            case LIST_PER_STACK -> addPerStackTooltips(stack, lines);
+        }
     }
 
     private void addPerItemTooltips(ItemStack stack, List<Component> lines) {
@@ -57,6 +61,10 @@ public class ContainerTooltips implements TextTooltipProvider {
         }
 
         addEntryLines(entries, lines);
+    }
+
+    private static boolean hasContents(ItemStack stack) {
+        return stack.get(DataComponents.CONTAINER).nonEmptyItems().iterator().hasNext();
     }
 
     private static List<ItemStack> containerItems(ItemStack stack) {

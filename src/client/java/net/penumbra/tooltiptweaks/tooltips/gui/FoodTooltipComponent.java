@@ -2,6 +2,7 @@ package net.penumbra.tooltiptweaks.tooltips.gui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -17,10 +18,10 @@ import net.penumbra.tooltiptweaks.config.options.NourishmentStyle;
 import static net.penumbra.tooltiptweaks.config.options.NourishmentDisplay.NUTRITION_AND_SATURATION;
 import static net.penumbra.tooltiptweaks.tooltips.TooltipTweaksComponents.CAKE_FOOD;
 
-public class FoodGuiTooltip implements GuiTooltipProvider {
+public class FoodTooltipComponent implements ClientTooltipComponent {
 
-    private ItemStack stack;
-    private FoodProperties component;
+    private final ItemStack stack;
+    private final FoodProperties component;
 
     private static final Identifier FOOD_HALF_TEXTURE = Identifier.withDefaultNamespace("hud/food_half");
     private static final Identifier FOOD_FULL_TEXTURE = Identifier.withDefaultNamespace("hud/food_full");
@@ -30,17 +31,12 @@ public class FoodGuiTooltip implements GuiTooltipProvider {
 
     private static final int MAX_ICONS = 10;
 
-    @Override
-    public GuiTooltipProvider withStack(ItemStack stack) {
-        FoodGuiTooltip tooltip = new FoodGuiTooltip();
-        tooltip.stack = stack;
-        tooltip.component = stack.is(Items.CAKE) ? CAKE_FOOD : stack.get(DataComponents.FOOD);
-
-        return tooltip;
+    public FoodTooltipComponent(ItemStack stack) {
+        this.stack = stack;
+        this.component = stack.is(Items.CAKE) ? CAKE_FOOD : stack.get(DataComponents.FOOD);
     }
 
-    @Override
-    public boolean canDisplay(ItemStack stack) {
+    public static boolean canDisplay(ItemStack stack) {
         if (TooltipTweaksConfig.getInstance().nourishmentStyle != NourishmentStyle.ICONS || displayIs(NourishmentDisplay.DISABLED) || !TooltipTweaks.displayShows(stack, DataComponents.FOOD)) {
             return false;
         } else {

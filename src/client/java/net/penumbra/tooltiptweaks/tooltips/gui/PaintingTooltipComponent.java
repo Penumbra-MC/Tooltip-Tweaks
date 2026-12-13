@@ -3,6 +3,7 @@ package net.penumbra.tooltiptweaks.tooltips.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
@@ -15,20 +16,15 @@ import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
 
 import static net.minecraft.core.component.DataComponents.PAINTING_VARIANT;
 
-public class PaintingGuiTooltip implements GuiTooltipProvider {
+public class PaintingTooltipComponent implements ClientTooltipComponent {
 
-    private PaintingVariant variant;
+    private final PaintingVariant variant;
 
-    @Override
-    public GuiTooltipProvider withStack(ItemStack stack) {
-        PaintingGuiTooltip tooltip = new PaintingGuiTooltip();
-        tooltip.variant = stack.get(PAINTING_VARIANT).value();
-
-        return tooltip;
+    public PaintingTooltipComponent(ItemStack stack) {
+        this.variant = stack.get(PAINTING_VARIANT).value();
     }
 
-    @Override
-    public boolean canDisplay(ItemStack stack) {
+    public static boolean canDisplay(ItemStack stack) {
         if (!TooltipTweaksConfig.getInstance().displayPaintings || !stack.is(Items.PAINTING) || Minecraft.getInstance().level == null || !TooltipTweaks.shows(stack, PAINTING_VARIANT)) {
             return false;
         } else {

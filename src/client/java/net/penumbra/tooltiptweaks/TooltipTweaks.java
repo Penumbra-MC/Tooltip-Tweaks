@@ -2,17 +2,24 @@ package net.penumbra.tooltiptweaks;
 
 import com.google.common.reflect.Reflection;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.penumbra.api.client.tooltip.AttributeTooltips;
+import net.penumbra.api.client.tooltip.TooltipImages;
+import net.penumbra.api.client.tooltip.TooltipLines;
+import net.penumbra.api.client.tooltip.TooltipPosition;
 import net.penumbra.tooltiptweaks.config.TooltipTweaksConfig;
-import net.penumbra.tooltiptweaks.tooltips.ConvertibleTooltipData;
+import net.penumbra.tooltiptweaks.config.options.DurabilityStyle;
+import net.penumbra.tooltiptweaks.tooltips.gui.ContainerTooltipComponent;
+import net.penumbra.tooltiptweaks.tooltips.gui.FoodTooltipComponent;
+import net.penumbra.tooltiptweaks.tooltips.gui.MapTooltipComponent;
+import net.penumbra.tooltiptweaks.tooltips.gui.PaintingTooltipComponent;
 import net.penumbra.tooltiptweaks.tooltips.text.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,29 +53,54 @@ public class TooltipTweaks implements ClientModInitializer {
         return display.shows(component);
     }
 
-    public static void appendBeforeHoverText(ItemStack stack, List<Component> lines) {
-        new DurabilityTooltips().register(stack, lines);
-        new ResistanceTooltips().register(stack, lines);
-        new RepairCostTooltip().register(stack, lines);
-    }
-
-    public static void appendAfterHoverText(ItemStack stack, List<Component> lines) {
-        new NutritionTooltips().register(stack, lines);
-        new StatusEffectTooltips().register(stack, lines);
-
-        new AxolotlVariantTooltip().register(stack, lines);
-        new ClockTooltips().register(stack, lines);
-        new CompassTooltips().register(stack, lines);
-        new ContainerTooltips().register(stack, lines);
-    }
-
-    public static void appendBeforeAdvancedDetails(ItemStack stack, List<Component> lines) {
-        new InstrumentTooltip().register(stack, lines);
-    }
-
     @Override
     public void onInitializeClient() {
         Reflection.initialize(TooltipTweaksConfig.class);
-        ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ConvertibleTooltipData convertible ? convertible.getComponent() : null);
+
+        registerTooltipLines();
+        registerTooltipImages();
+
+        AttributeTooltips.modifier(Item.BASE_ATTACK_DAMAGE_ID).modifyAmount(InnateAttributeTooltips::addEnchantmentDamage).register();
+    }
+
+    private static void registerTooltipLines() {
+        TooltipLines.register(TooltipPosition.AFTER_NAME, (stack, _, _, lines) -> {
+            new DurabilityTooltips().register(stack, lines);
+            new ResistanceTooltips().register(stack, lines);
+            new RepairCostTooltip().register(stack, lines);
+        });
+
+        TooltipLines.register(TooltipPosition.AFTER_HOVER_TEXT, (stack, _, _, lines) -> {
+            new NutritionTooltips().register(stack, lines);
+            new StatusEffectTooltips().register(stack, lines);
+
+            new AxolotlVariantTooltip().register(stack, lines);
+            new ClockTooltips().register(stack, lines);
+            new CompassTooltips().register(stack, lines);
+            new ContainerTooltips().register(stack, lines);
+        });
+
+        TooltipLines.register(TooltipPosition.BEFORE_ADVANCED_DETAILS, (stack, _, _, lines) -> {
+            new InstrumentTooltip().register(stack, lines);
+        });
+
+        TooltipLines.registerBefore(DataComponents.TRIM, (_, _, _, lines) -> EnchantmentTooltips.addTrimSpacer(lines));
+        TooltipLines.registerBefore(DataComponents.STORED_ENCHANTMENTS, (_, _, _, lines) -> EnchantmentTooltips.addEnchantmentsHeader(lines));
+        TooltipLines.registerBefore(DataComponents.ENCHANTMENTS, (_, _, _, lines) -> EnchantmentTooltips.addEnchantmentsHeader(lines));
+
+        TooltipLines.hide(DataComponents.CONTAINER, _ -> ContainerTooltips.replacesVanillaContents());
+        TooltipLines.hide(DataComponents.UNBREAKABLE, _ -> true);
+        TooltipLines.hide(DataComponents.DAMAGE, _ -> !TooltipTweaksConfig.getInstance().durabilityStyle.equals(DurabilityStyle.DISABLED));
+
+        for (DataComponentType<?> type : List.of(DataComponents.POTION_CONTENTS, DataComponents.OMINOUS_BOTTLE_AMPLIFIER, DataComponents.SUSPICIOUS_STEW_EFFECTS)) {
+            TooltipLines.hide(type, stack -> StatusEffectTooltips.replacesVanillaEffects(stack, type));
+        }
+    }
+
+    private static void registerTooltipImages() {
+        TooltipImages.register(ContainerTooltipComponent::canDisplay, ContainerTooltipComponent::new);
+        TooltipImages.register(FoodTooltipComponent::canDisplay, FoodTooltipComponent::new);
+        TooltipImages.register(MapTooltipComponent::canDisplay, MapTooltipComponent::new);
+        TooltipImages.register(PaintingTooltipComponent::canDisplay, PaintingTooltipComponent::new);
     }
 }
